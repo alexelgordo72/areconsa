@@ -1,0 +1,31 @@
+# Dependencias y entornos
+node_modules/
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# Certificados, llaves y túneles
+*.pem
+*.key
+*.crt
+cert.pem
+
+# Respaldos, dumps y temporales
+*.sql.gz
+*.tar.gz
+*.zip
+*.bak
+*.bak_*
+backups/
+tmp/
+
+# Logs y sistema operativo
+logs/
+*.log
+.DS_Store
+Thumbs.db
+
+# Carpetas de respaldo locales
+*_bak_*
+*_backup_*

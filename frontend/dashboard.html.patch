@@ -1,0 +1,49 @@
+<script>
+    // Función principal de navegación - ACTUALIZADA
+    async function loadPage(page) {
+        const content = document.getElementById('mainContent');
+        content.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Cargando...</div>';
+        
+        // Actualizar active class
+        document.querySelectorAll('.sidebar-menu li a').forEach(link => {
+            link.classList.remove('active');
+        });
+        if (event && event.target) {
+            event.target.classList.add('active');
+        }
+        
+        try {
+            switch(page) {
+                case 'dashboard':
+                    await loadDashboard(content);
+                    break;
+                case 'equipos':
+                    await loadEquipos(content);
+                    break;
+                case 'centros-costo':
+                    await loadCentrosCosto(content);
+                    break;
+                case 'clientes':
+                    await loadClientes(content);
+                    break;
+                case 'mantenimientos':
+                    await loadMantenimientos(content);
+                    break;
+                case 'ordenes':
+                    await loadOrdenes(content);
+                    break;
+                case 'cotizaciones':
+                    await loadCotizaciones(content);
+                    break;
+                case 'alertas':
+                    await loadAlertas(content);
+                    break;
+                default:
+                    content.innerHTML = '<div class="table-container"><h2>Módulo en construcción</h2><p>Próximamente disponible.</p></div>';
+            }
+        } catch (error) {
+            console.error('Error loading page:', error);
+            content.innerHTML = `<div class="table-container"><p style="color:red;">Error al cargar la página: ${error.message}</p></div>`;
+        }
+    }
+</script>

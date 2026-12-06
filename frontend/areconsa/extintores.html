@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Extintores - Areconsa</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #1e293b; }
+    .container { max-width: 1180px; margin: auto; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.06); border-left: 4px solid #1d4ed8; }
+    .kpi strong { display: block; font-size: 24px; margin-top: 4px; }
+    .card { background: #fff; border-radius: 8px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    input, select, textarea { padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    button { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .btn-primary { background: #1d4ed8; color: #fff; }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-warning { background: #b45309; color: #fff; }
+    .btn-dark    { background: #334155; color: #fff; }
+    .btn-danger  { background: #dc2626; color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; margin-right: 3px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; }
+    th { background: #f8fafc; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+    .VIGENTE { background: #dcfce7; color: #166534; }
+    .POR_VENCER { background: #fef3c7; color: #92400e; }
+    .VENCIDO { background: #fee2e2; color: #991b1b; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); justify-content: center; align-items: center; z-index: 999; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 10px; padding: 22px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-grid label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+    .form-grid input, .form-grid select { width: 100%; box-sizing: border-box; }
+  </style>
+  <link rel="stylesheet" href="css/ui-shell.css?v=20261130">
+  <script>document.documentElement.setAttribute("data-theme", localStorage.getItem("areconsa_theme") || "light");</script>
+  <script src="js/ui-shell.js?v=20261130" defer></script>
+</head>
+<body>
+  <div class="container">
+    <div class="toolbar">
+      <h1 style="margin:0;">Control y Trazabilidad de Extintores</h1>
+      <button class="btn-primary" onclick="abrirModalNuevo()">+ Registrar Extintor</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">Total Extintores<strong id="kpi-total">0</strong></div>
+      <div class="kpi" style="border-left-color:#15803d;">Vigentes<strong id="kpi-vigentes">0</strong></div>
+      <div class="kpi" style="border-left-color:#d97706;">Por Vencer (≤30d)<strong id="kpi-pronto">0</strong></div>
+      <div class="kpi" style="border-left-color:#dc2626;">Vencidos<strong id="kpi-vencidos">0</strong></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input id="filtro-texto" placeholder="Buscar por código, placa o proveedor..." oninput="renderTabla()" style="min-width:260px;" />
+        <select id="filtro-estado" onchange="renderTabla()">
+          <option value="">Todos los estados</option>
+          <option value="VIGENTE">Vigentes</option>
+          <option value="POR_VENCER">Por vencer (≤ 30 días)</option>
+          <option value="VENCIDO">Vencidos</option>
+        </select>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Código ID</th>
+            <th>Agente / Cap.</th>
+            <th>Equipo Asignado</th>
+            <th>Compra / Prov.</th>
+            <th>Recarga Actual</th>
+            <th>Vencimiento</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-extintores"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO EXTINTOR -->
+  <div class="modal" id="modal-nuevo">
+    <div class="modal-box">
+      <h2 style="margin-top:0;">Registrar Nuevo Extintor</h2>
+      <div class="form-grid">
+        <div><label>Número de Identificación (Automático)</label><input id="n-codigo" placeholder="Se asigna al guardar (Ej. EXT-001)" readonly style="background:#f1f5f9; color:#475569; cursor:not-allowed;" /></div>
+        <div><label>Tipo de Agente *</label>
+          <select id="n-agente">
+            <option value="Multipropósito ABC">Multipropósito ABC</option>
+            <option value="Agente limpio">Agente limpio</option>
+            <option value="CO2 (Dióxido de Carbono)">CO2 (Dióxido de Carbono)</option>
+            <option value="Solkaflam">Solkaflam</option>
+            <option value="Agua a Presión">Agua a Presión</option>
+            <option value="Tipo K">Tipo K</option>
+          </select>
+        </div>
+        <div><label>Capacidad *</label><input id="n-capacidad" placeholder="Ej. 10 lbs, 20 lbs" /></div>
+        <div><label>Marca / Serial</label><input id="n-marca" placeholder="Ej. Buckeye / SN-9821" /></div>
+        <div><label>Fecha de Compra</label><input type="date" id="n-fcompra" /></div>
+        <div><label>Proveedor de Compra</label><input id="n-prov-compra" list="lista-proveedores" placeholder="Seleccione o escriba proveedor" /></div>
+        <div><label>Fecha Recarga Actual *</label><input type="date" id="n-frecarga" /></div>
+        <div><label>Fecha Vencimiento *</label><input type="date" id="n-fvenc" /></div>
+        <div><label>Equipo Asignado</label><select id="n-equipo"></select></div>
+        <div><label>Ubicación Alterna (si no es vehículo)</label><input id="n-ubicacion" placeholder="Ej. Taller Principal / Bodega" /></div>
+        <div class="full"><label>Observaciones</label><input id="n-obs" placeholder="Notas iniciales..." /></div>
+      </div>
+      <div style="margin-top:16px; text-align:right;">
+        <button class="btn-dark" onclick="cerrarModales()">Cancelar</button>
+        <button class="btn-primary" onclick="guardarExtintor()">Guardar Extintor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RECARGA -->
+  <div class="modal" id="modal-recarga">
+    <div class="modal-box">
+      <h2 style="margin-top:0;">Registrar Nueva Recarga (<span id="r-titulo"></span>)</h2>
+      <input type="hidden" id="r-id" />
+      <div class="form-grid">
+        <div><label>Tipo de Servicio</label>
+          <select id="r-tipo">
+            <option value="RECARGA_ANUAL">Recarga Anual</option>
+            <option value="MANTENIMIENTO">Mantenimiento Preventivo</option>
+            <option value="PRUEBA_HIDROSTATICA">Prueba Hidrostática</option>
+          </select>
+        </div>
+        <div><label>Proveedor de Recarga *</label><input id="r-proveedor" list="lista-proveedores" placeholder="Empresa que recargó" /></div>
+        <div><label>Fecha de Recarga *</label><input type="date" id="r-frecarga" /></div>
+        <div><label>Nueva Fecha Vencimiento *</label><input type="date" id="r-fvenc" /></div>
+        <div><label>N° Certificado / Factura</label><input id="r-cert" placeholder="Ej. CERT-4510" /></div>
+        <div><label>Costo (opcional)</label><input type="number" id="r-costo" placeholder="0" /></div>
+        <div class="full"><label>Observaciones</label><input id="r-obs" placeholder="Cambio de manómetro, boquilla, etc." /></div>
+      </div>
+      <div style="margin-top:16px; text-align:right;">
+        <button class="btn-dark" onclick="cerrarModales()">Cancelar</button>
+        <button class="btn-success" onclick="guardarRecarga()">Registrar Recarga</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REASIGNAR -->
+  <div class="modal" id="modal-reasignar">
+    <div class="modal-box">
+      <h2 style="margin-top:0;">Reasignar Extintor (<span id="m-titulo"></span>)</h2>
+      <input type="hidden" id="m-id" />
+      <div class="form-grid">
+        <div class="full"><label>Nuevo Equipo Asignado</label><select id="m-equipo"></select></div>
+        <div class="full"><label>O Ubicación Física (si pasa a bodega/oficina)</label><input id="m-ubicacion" placeholder="Ej. Oficina Administrativa" /></div>
+        <div class="full"><label>Motivo del Traslado</label><input id="m-motivo" placeholder="Ej. Vehículo ingresa a mantenimiento" /></div>
+      </div>
+      <div style="margin-top:16px; text-align:right;">
+        <button class="btn-dark" onclick="cerrarModales()">Cancelar</button>
+        <button class="btn-warning" onclick="guardarReasignacion()">Confirmar Traslado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QR -->
+  <div class="modal" id="modal-qr">
+    <div class="modal-box" style="text-align:center;">
+      <h2 style="margin-top:0;">Código QR de Trazabilidad</h2>
+      <div id="area-impresion-qr" style="border:2px dashed #334155; padding:18px; display:inline-block; border-radius:10px; background:#fff;">
+        <div style="font-weight:bold; font-size:14px;">ARECONSA · CONTROL EXTINTOR</div>
+        <img id="qr-img" src="" alt="QR" style="width:210px; height:210px; margin:10px 0;" />
+        <div id="qr-codigo-txt" style="font-size:20px; font-weight:bold;"></div>
+        <div id="qr-equipo-txt" style="font-size:12px; color:#475569;"></div>
+      </div>
+      <p style="font-size:12px; color:#64748b; word-break:break-all;" id="qr-url-txt"></p>
+      <div style="margin-top:14px;">
+        <button class="btn-dark" onclick="cerrarModales()">Cerrar</button>
+        <a id="qr-link-abrir" target="_blank"><button class="btn-primary">Abrir Vista Celular</button></a>
+        <button class="btn-success" onclick="imprimirEtiquetaQR()">Imprimir Etiqueta</button>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="lista-proveedores"></datalist>
+
+  <script>
+    const API = window.location.hostname.includes('areconsa.com.co')
+      ? 'https://api.areconsa.com.co/api/extintores'
+      : '/api/extintores';
+    const token = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+    const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+
+    let extintores = [];
+    let catalogos = { equipos: [], proveedores: [] };
+
+    function cerrarModales() {
+      document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+    }
+
+    async function cargarCatalogos() {
+      const res = await fetch(`${API}/catalogos`, { headers });
+      if (!res.ok) return;
+      catalogos = await res.json();
+
+      const opts = ['<option value="">-- Sin vehículo (Ubicación alterna) --</option>']
+        .concat(catalogos.equipos.map(e => `<option value="${e.id}">${e.placa} - ${e.tipo}</option>`))
+        .join('');
+      document.getElementById('n-equipo').innerHTML = opts;
+      document.getElementById('m-equipo').innerHTML = opts;
+
+      document.getElementById('lista-proveedores').innerHTML =
+        catalogos.proveedores.map(p => `<option value="${p.nombre}">`).join('');
+    }
+
+    async function cargarExtintores() {
+      const res = await fetch(API, { headers });
+      const data = await res.json();
+      if (!Array.isArray(data)) return;
+      extintores = data;
+
+      document.getElementById('kpi-total').textContent = data.length;
+      document.getElementById('kpi-vigentes').textContent = data.filter(x => x.semaforo === 'VIGENTE').length;
+      document.getElementById('kpi-pronto').textContent = data.filter(x => x.semaforo === 'POR_VENCER').length;
+      document.getElementById('kpi-vencidos').textContent = data.filter(x => x.semaforo === 'VENCIDO').length;
+      renderTabla();
+    }
+
+    function renderTabla() {
+      const q = document.getElementById('filtro-texto').value.toLowerCase();
+      const est = document.getElementById('filtro-estado').value;
+      const filtrados = extintores.filter(e => {
+        const matchEst = !est || e.semaforo === est;
+        const txt = `${e.codigo} ${e.equipo_placa || ''} ${e.ubicacion_alterna || ''} ${e.proveedor_compra_nombre || ''}`.toLowerCase();
+        return matchEst && txt.includes(q);
+      });
+
+      document.getElementById('tbody-extintores').innerHTML = filtrados.map(e => {
+        const eq = e.equipo_placa ? `${e.equipo_placa} (${e.equipo_tipo})` : (e.ubicacion_alterna || 'Sin asignar');
+        return `
+          <tr>
+            <td><strong>${e.codigo}</strong></td>
+            <td>${e.tipo_agente}<br><small>${e.capacidad}</small></td>
+            <td>${eq}</td>
+            <td>${e.fecha_compra_fmt || '-'}<br><small>${e.proveedor_compra_nombre || '-'}</small></td>
+            <td>${e.fecha_recarga_fmt}</td>
+            <td><strong>${e.fecha_vencimiento_fmt}</strong><br><small>${e.dias_restantes} días</small></td>
+            <td><span class="badge ${e.semaforo}">${e.semaforo.replace('_', ' ')}</span></td>
+            <td>
+              <button class="btn-dark btn-sm" onclick="verQR('${e.codigo}', '${eq.replace(/'/g, '')}')">QR</button>
+              <button class="btn-success btn-sm" onclick="abrirRecarga(${e.id}, '${e.codigo}')">Recargar</button>
+              <button class="btn-warning btn-sm" onclick="abrirReasignar(${e.id}, '${e.codigo}')">Mover</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirModalNuevo() { document.getElementById('n-codigo').value = ''; document.getElementById('modal-nuevo').classList.add('open'); }
+
+    async function guardarExtintor() {
+      const payload = {
+        codigo: document.getElementById('n-codigo').value,
+        tipo_agente: document.getElementById('n-agente').value,
+        capacidad: document.getElementById('n-capacidad').value,
+        marca: document.getElementById('n-marca').value,
+        fecha_compra: document.getElementById('n-fcompra').value,
+        proveedor_compra_nombre: document.getElementById('n-prov-compra').value,
+        fecha_recarga_actual: document.getElementById('n-frecarga').value,
+        fecha_vencimiento: document.getElementById('n-fvenc').value,
+        equipo_id: document.getElementById('n-equipo').value,
+        ubicacion_alterna: document.getElementById('n-ubicacion').value,
+        observaciones: document.getElementById('n-obs').value
+      };
+      const res = await fetch(API, { method: 'POST', headers, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Error al guardar');
+      cerrarModales();
+      cargarExtintores();
+    }
+
+    function abrirRecarga(id, codigo) {
+      document.getElementById('r-id').value = id;
+      document.getElementById('r-titulo').textContent = codigo;
+      document.getElementById('modal-recarga').classList.add('open');
+    }
+
+    async function guardarRecarga() {
+      const id = document.getElementById('r-id').value;
+      const payload = {
+        tipo_servicio: document.getElementById('r-tipo').value,
+        proveedor_nombre: document.getElementById('r-proveedor').value,
+        fecha_recarga: document.getElementById('r-frecarga').value,
+        fecha_vencimiento: document.getElementById('r-fvenc').value,
+        numero_certificado: document.getElementById('r-cert').value,
+        costo: document.getElementById('r-costo').value,
+        observaciones: document.getElementById('r-obs').value
+      };
+      const res = await fetch(`${API}/${id}/recargas`, { method: 'POST', headers, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Error al registrar recarga');
+      cerrarModales();
+      cargarExtintores();
+    }
+
+    function abrirReasignar(id, codigo) {
+      document.getElementById('m-id').value = id;
+      document.getElementById('m-titulo').textContent = codigo;
+      document.getElementById('modal-reasignar').classList.add('open');
+    }
+
+    async function guardarReasignacion() {
+      const id = document.getElementById('m-id').value;
+      const payload = {
+        equipo_id: document.getElementById('m-equipo').value,
+        ubicacion_alterna: document.getElementById('m-ubicacion').value,
+        motivo: document.getElementById('m-motivo').value
+      };
+      const res = await fetch(`${API}/${id}/reasignar`, { method: 'POST', headers, body: JSON.stringify(payload) });
+      if (!res.ok) return alert('Error al reasignar');
+      cerrarModales();
+      cargarExtintores();
+    }
+
+    function verQR(codigo, equipo) {
+      const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+      const urlDestino = `${baseUrl}/extintor-qr.html?codigo=${encodeURIComponent(codigo)}`;
+      document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(urlDestino)}`;
+      document.getElementById('qr-codigo-txt').textContent = codigo;
+      document.getElementById('qr-equipo-txt').textContent = equipo;
+      document.getElementById('qr-url-txt').textContent = urlDestino;
+      document.getElementById('qr-link-abrir').href = urlDestino;
+      document.getElementById('modal-qr').classList.add('open');
+    }
+
+    function imprimirEtiquetaQR() {
+      const contenido = document.getElementById('area-impresion-qr').outerHTML;
+      const w = window.open('', '_blank', 'width=420,height=480');
+      w.document.write(`<html><body style="font-family:Arial;text-align:center;padding:20px;">${contenido}<script>window.onload=()=>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
+    cargarCatalogos();
+    cargarExtintores();
+  </script>
+</body>
+</html>

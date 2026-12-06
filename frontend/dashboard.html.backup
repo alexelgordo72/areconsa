@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Areconsa - Sistema de Gestión</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; }
+        
+        .header {
+            background: linear-gradient(135deg, #003366 0%, #002244 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .logo { display: flex; align-items: center; gap: 1rem; }
+        .logo i { font-size: 2rem; }
+        .logo h1 { font-size: 1.5rem; }
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 260px;
+            height: calc(100% - 70px);
+            background: #2c3e50;
+            overflow-y: auto;
+        }
+        .sidebar-menu { list-style: none; padding: 1rem 0; }
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background: #34495e;
+            border-left: 4px solid #ffc107;
+        }
+        .sidebar-menu li a i { width: 20px; }
+        .divider { height: 1px; background: #34495e; margin: 0.5rem 0; }
+        
+        .main-content {
+            margin-left: 260px;
+            margin-top: 70px;
+            padding: 2rem;
+            min-height: calc(100vh - 130px);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stat-card i { font-size: 2.5rem; color: #003366; margin-bottom: 1rem; }
+        .stat-card h3 { font-size: 0.9rem; color: #666; margin-bottom: 0.5rem; }
+        .stat-card .number { font-size: 2rem; font-weight: bold; color: #003366; }
+        
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #003366; color: white; }
+        tr:hover { background: #f5f5f5; }
+        
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        
+        .btn {
+            background: #003366;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+        .btn-primary { background: #003366; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; }
+        .btn-warning { background: #ffc107; color: #333; padding: 0.25rem 0.5rem; border: none; border-radius: 3px; cursor: pointer; }
+        .btn-danger { background: #dc3545; color: white; padding: 0.25rem 0.5rem; border: none; border-radius: 3px; cursor: pointer; }
+        
+        .footer {
+            margin-left: 260px;
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            left: 260px;
+        }
+        
+        .loading { text-align: center; padding: 2rem; color: #003366; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: white; padding: 2rem; border-radius: 10px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+        .modal-header h2 { color: #003366; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; }
+        .form-actions { display: flex; gap: 1rem; margin-top: 1rem; }
+        
+        .notification {
+            position: fixed; top: 80px; right: 20px; padding: 1rem; border-radius: 5px; z-index: 3000;
+        }
+        .notification-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .notification-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        
+        @media (max-width: 768px) {
+            .sidebar { left: -260px; }
+            .main-content, .footer { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo"><i class="fas fa-tractor"></i><h1>Areconsa</h1></div>
+        <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Salir</button>
+    </div>
+    
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a onclick="loadPage('dashboard')"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a onclick="loadPage('equipos')"><i class="fas fa-tractor"></i> Equipos</a></li>
+            <li><a onclick="loadPage('centros-costo')"><i class="fas fa-chart-line"></i> Centros de Costo</a></li>
+            <li><a onclick="loadPage('clientes')"><i class="fas fa-building"></i> Clientes</a></li>
+            <li><a onclick="loadPage('mantenimientos')"><i class="fas fa-wrench"></i> Mantenimientos</a></li>
+            <li><a onclick="loadPage('ordenes')"><i class="fas fa-clipboard-list"></i> Órdenes de Trabajo</a></li>
+            <li><a onclick="loadPage('cotizaciones')"><i class="fas fa-file-invoice-dollar"></i> Cotizaciones</a></li>
+            <li><div class="divider"></div></li>
+            <li><a onclick="loadPage('empleados')"><i class="fas fa-users"></i> Empleados</a></li>
+            <li><a onclick="loadPage('empleados')"><i class="fas fa-folder-open"></i> Gestor Documental</a></li>
+            <li><a onclick="loadPage('alertas')"><i class="fas fa-bell"></i> Alertas</a></li>
+        </ul>
+    </div>
+    
+    <div class="main-content" id="mainContent">
+        <div class="loading"><i class="fas fa-spinner fa-pulse"></i> Cargando...</div>
+    </div>
+    
+    <div class="footer">
+        <p>© 2025 Areconsa - Alquiler de Maquinaria Pesada</p>
+    </div>
+
+    <script>
+        const API_URL = 'http://10.147.20.1:6001/api';
+        let token = localStorage.getItem('token');
+        
+        if (!token) window.location.href = '/login.html';
+        
+        window.fetchAPI = async function(endpoint, options = {}) {
+            const response = await fetch(`${API_URL}${endpoint}`, {
+                ...options,
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...options.headers }
+            });
+            if (response.status === 401) { localStorage.removeItem('token'); window.location.href = '/login.html'; }
+            return response.json();
+        };
+        
+        window.showNotification = function(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        };
+        
+        window.closeModal = function() { const modal = document.querySelector('.modal'); if (modal) modal.remove(); };
+        
+        function logout() { localStorage.removeItem('token'); window.location.href = '/login.html'; }
+        
+        // Dashboard
+        async function loadDashboard(container) {
+            const equipos = await fetchAPI('/equipos');
+            const centros = await fetchAPI('/centros-costo');
+            const clientes = await fetchAPI('/clientes');
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><i class="fas fa-tractor"></i><h3>Equipos</h3><div class="number">${equipos.length || 0}</div></div>
+                    <div class="stat-card"><i class="fas fa-chart-line"></i><h3>Centros Costo</h3><div class="number">${centros.filter(c=>c.activo).length || 0}</div></div>
+                    <div class="stat-card"><i class="fas fa-building"></i><h3>Clientes</h3><div class="number">${clientes.length || 0}</div></div>
+                </div>
+                <div class="table-container"><h2>Últimos Equipos</h2><table><thead><tr><th>Tipo</th><th>Marca</th><th>Modelo</th><th>Placa</th><th>Estado</th></tr></thead><tbody>${equipos.slice(0,5).map(e=>`<tr><td>${e.tipo||'-'}</td><td>${e.marca||'-'}</td><td>${e.modelo||'-'}</td><td>${e.placa||'-'}</td><td><span class="badge badge-success">${e.estado||'disponible'}</span></td></tr>`).join('')}</tbody></table></div>
+            `;
+        }
+        
+        // Equipos
+        async function loadEquipos(container) {
+            const equipos = await fetchAPI('/equipos');
+            const centros = await fetchAPI('/centros-costo');
+            window.equiposCentros = centros;
+            container.innerHTML = `
+                <button class="btn" onclick="showEquipoModal()"><i class="fas fa-plus"></i> Nuevo Equipo</button>
+                <div class="table-container"><table><thead><tr><th>Tipo</th><th>Marca</th><th>Modelo</th><th>Placa</th><th>Estado</th><th>Centro Costo</th><th>Acciones</th></tr></thead>
+                <tbody>${equipos.map(e=>`<tr><td>${e.tipo||'-'}</td><td>${e.marca||'-'}</td><td>${e.modelo||'-'}</td><td>${e.placa||'-'}</td><td><span class="badge ${e.estado==='disponible'?'badge-success':'badge-warning'}">${e.estado||'disponible'}</span></td><td>${e.centro_costo_nombre||'-'}</td><td><button class="btn-warning" onclick="editEquipo(${e.id})"><i class="fas fa-edit"></i></button> <button class="btn-danger" onclick="deleteEquipo(${e.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>
+            `;
+        }
+        
+        window.showEquipoModal = function(equipo=null) {
+            const isEdit=!!equipo; const modal=document.createElement('div'); modal.className='modal';
+            modal.innerHTML=`<div class="modal-content"><div class="modal-header"><h2>${isEdit?'Editar Equipo':'Nuevo Equipo'}</h2><button class="close-modal" onclick="closeModal()">&times;</button></div>
+            <form id="equipoForm">${isEdit?`<input type="hidden" name="id" value="${equipo.id}">`:''}
+            <div class="form-group"><label>Tipo *</label><input type="text" name="tipo" required value="${isEdit?equipo.tipo||'':''}"></div>
+            <div class="form-group"><label>Marca</label><input type="text" name="marca" value="${isEdit?equipo.marca||'':''}"></div>
+            <div class="form-group"><label>Modelo</label><input type="text" name="modelo" value="${isEdit?equipo.modelo||'':''}"></div>
+            <div class="form-group"><label>Placa</label><input type="text" name="placa" value="${isEdit?equipo.placa||'':''}"></div>
+            <div class="form-group"><label>Centro Costo</label><select name="centro_costo_id"><option value="">Seleccione...</option>${window.equiposCentros?.filter(c=>c.activo).map(c=>`<option value="${c.id}" ${isEdit&&equipo.centro_costo_id==c.id?'selected':''}>${c.codigo} - ${c.nombre}</option>`).join('')}</select></div>
+            <div class="form-actions"><button type="submit" class="btn-primary">Guardar</button><button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button></div></form></div>`;
+            document.body.appendChild(modal);
+            document.getElementById('equipoForm').addEventListener('submit', async(e)=>{
+                e.preventDefault(); const data=Object.fromEntries(new FormData(e.target)); const id=data.id; delete data.id;
+                if(data.centro_costo_id==='') delete data.centro_costo_id;
+                try { if(isEdit&&id) await fetchAPI(`/equipos/${id}`,{method:'PUT',body:JSON.stringify(data)}); else await fetchAPI('/equipos',{method:'POST',body:JSON.stringify(data)});
+                showNotification(isEdit?'Equipo actualizado':'Equipo creado','success'); closeModal(); loadPage('equipos');
+                } catch(error){ showNotification(error.message,'error'); }
+            });
+        };
+        
+        window.editEquipo=async(id)=>{ const equipos=await fetchAPI('/equipos'); const equipo=equipos.find(e=>e.id==id); if(equipo) showEquipoModal(equipo); };
+        window.deleteEquipo=async(id)=>{ if(confirm('¿Eliminar?')){ await fetchAPI(`/equipos/${id}`,{method:'DELETE'}); showNotification('Equipo eliminado','success'); loadPage('equipos'); } };
+        
+        // Centros de Costo
+        async function loadCentrosCosto(container) {
+            const centros=await fetchAPI('/centros-costo');
+            window.centrosList=centros;
+            container.innerHTML=`<button class="btn" onclick="showCentroModal()"><i class="fas fa-plus"></i> Nuevo Centro</button>
+            <div class="table-container"><table><thead><tr><th>Código</th><th>Nombre</th><th>Descripción</th><th>Nivel</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>${centros.map(c=>`<tr><td>${c.codigo}</td><td>${c.nombre}</td><td>${c.descripcion||'-'}</td><td>${c.nivel}</td><td><span class="badge ${c.activo?'badge-success':'badge-danger'}">${c.activo?'Activo':'Inactivo'}</span></td><td><button class="btn-warning" onclick="editCentro(${c.id})"><i class="fas fa-edit"></i></button> <button class="btn-danger" onclick="deleteCentro(${c.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+        }
+        
+        window.showCentroModal=function(centro=null){
+            const isEdit=!!centro; const modal=document.createElement('div'); modal.className='modal';
+            modal.innerHTML=`<div class="modal-content"><div class="modal-header"><h2>${isEdit?'Editar Centro':'Nuevo Centro'}</h2><button class="close-modal" onclick="closeModal()">&times;</button></div>
+            <form id="centroForm">${isEdit?`<input type="hidden" name="id" value="${centro.id}">`:''}
+            <div class="form-group"><label>Código *</label><input type="text" name="codigo" required value="${isEdit?centro.codigo||'':''}"></div>
+            <div class="form-group"><label>Nombre *</label><input type="text" name="nombre" required value="${isEdit?centro.nombre||'':''}"></div>
+            <div class="form-group"><label>Descripción</label><textarea name="descripcion">${isEdit?centro.descripcion||'':''}</textarea></div>
+            <div class="form-group"><label>Centro Padre</label><select name="padre_id"><option value="">Ninguno</option>${window.centrosList?.filter(c=>c.activo&&(!isEdit||c.id!=centro.id)).map(c=>`<option value="${c.id}" ${isEdit&&centro.padre_id==c.id?'selected':''}>${c.codigo} - ${c.nombre}</option>`).join('')}</select></div>
+            <div class="form-actions"><button type="submit" class="btn-primary">Guardar</button><button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button></div></form></div>`;
+            document.body.appendChild(modal);
+            document.getElementById('centroForm').addEventListener('submit', async(e)=>{
+                e.preventDefault(); const data=Object.fromEntries(new FormData(e.target)); const id=data.id; delete data.id;
+                if(data.padre_id==='') delete data.padre_id;
+                try { if(isEdit&&id) await fetchAPI(`/centros-costo/${id}`,{method:'PUT',body:JSON.stringify(data)}); else await fetchAPI('/centros-costo',{method:'POST',body:JSON.stringify(data)});
+                showNotification(isEdit?'Centro actualizado':'Centro creado','success'); closeModal(); loadPage('centros-costo');
+                } catch(error){ showNotification(error.message,'error'); }
+            });
+        };
+        
+        window.editCentro=async(id)=>{ const centros=await fetchAPI('/centros-costo'); const centro=centros.find(c=>c.id==id); if(centro) showCentroModal(centro); };
+        window.deleteCentro=async(id)=>{ if(confirm('¿Eliminar?')){ await fetchAPI(`/centros-costo/${id}`,{method:'DELETE'}); showNotification('Centro eliminado','success'); loadPage('centros-costo'); } };
+        
+        // Clientes
+        async function loadClientes(container) {
+            const clientes=await fetchAPI('/clientes');
+            container.innerHTML=`<button class="btn" onclick="showClienteModal()"><i class="fas fa-plus"></i> Nuevo Cliente</button>
+            <div class="table-container"><table><thead><tr><th>Razón Social</th><th>NIT</th><th>Contacto</th><th>Email</th><th>Teléfono</th><th>Acciones</th></tr></thead>
+            <tbody>${clientes.map(c=>`<tr><td>${c.razon_social}</td><td>${c.nit||'-'}</td><td>${c.contacto_nombre||'-'}</td><td>${c.contacto_email||'-'}</td><td>${c.contacto_telefono||'-'}</td><td><button class="btn-warning" onclick="editCliente(${c.id})"><i class="fas fa-edit"></i></button> <button class="btn-danger" onclick="deleteCliente(${c.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+        }
+        
+        window.showClienteModal=function(cliente=null){
+            const isEdit=!!cliente; const modal=document.createElement('div'); modal.className='modal';
+            modal.innerHTML=`<div class="modal-content"><div class="modal-header"><h2>${isEdit?'Editar Cliente':'Nuevo Cliente'}</h2><button class="close-modal" onclick="closeModal()">&times;</button></div>
+            <form id="clienteForm">${isEdit?`<input type="hidden" name="id" value="${cliente.id}">`:''}
+            <div class="form-group"><label>Razón Social *</label><input type="text" name="razon_social" required value="${isEdit?cliente.razon_social||'':''}"></div>
+            <div class="form-group"><label>NIT</label><input type="text" name="nit" value="${isEdit?cliente.nit||'':''}"></div>
+            <div class="form-group"><label>Contacto</label><input type="text" name="contacto_nombre" value="${isEdit?cliente.contacto_nombre||'':''}"></div>
+            <div class="form-group"><label>Email</label><input type="email" name="contacto_email" value="${isEdit?cliente.contacto_email||'':''}"></div>
+            <div class="form-group"><label>Teléfono</label><input type="text" name="contacto_telefono" value="${isEdit?cliente.contacto_telefono||'':''}"></div>
+            <div class="form-group"><label>Dirección</label><textarea name="direccion">${isEdit?cliente.direccion||'':''}</textarea></div>
+            <div class="form-actions"><button type="submit" class="btn-primary">Guardar</button><button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button></div></form></div>`;
+            document.body.appendChild(modal);
+            document.getElementById('clienteForm').addEventListener('submit', async(e)=>{
+                e.preventDefault(); const data=Object.fromEntries(new FormData(e.target)); const id=data.id; delete data.id;
+                try { if(isEdit&&id) await fetchAPI(`/clientes/${id}`,{method:'PUT',body:JSON.stringify(data)}); else await fetchAPI('/clientes',{method:'POST',body:JSON.stringify(data)});
+                showNotification(isEdit?'Cliente actualizado':'Cliente creado','success'); closeModal(); loadPage('clientes');
+                } catch(error){ showNotification(error.message,'error'); }
+            });
+        };
+        
+        window.editCliente=async(id)=>{ const clientes=await fetchAPI('/clientes'); const cliente=clientes.find(c=>c.id==id); if(cliente) showClienteModal(cliente); };
+        window.deleteCliente=async(id)=>{ if(confirm('¿Eliminar?')){ await fetchAPI(`/clientes/${id}`,{method:'DELETE'}); showNotification('Cliente eliminado','success'); loadPage('clientes'); } };
+        
+        // Mantenimientos
+        async function loadMantenimientos(container) {
+            const mantenimientos=await fetchAPI('/mantenimientos');
+            container.innerHTML=`<button class="btn" onclick="showMantenimientoModal()"><i class="fas fa-plus"></i> Registrar Mantenimiento</button>
+            <div class="table-container"><table><thead><tr><th>Fecha</th><th>Equipo</th><th>Tipo</th><th>Descripción</th><th>Costo</th><th>Acciones</th></tr></thead>
+            <tbody>${mantenimientos.map(m=>`<tr><td>${new Date(m.fecha).toLocaleDateString()}</td><td>${m.equipo_tipo||'-'}</td><td><span class="badge ${m.tipo==='PREVENTIVO'?'badge-success':'badge-warning'}">${m.tipo||'-'}</span></td><td>${(m.descripcion||'').substring(0,50)}</td><td>$${Number(m.costo_total||0).toLocaleString()}</td><td><button class="btn-warning" onclick="editMantenimiento(${m.id})"><i class="fas fa-edit"></i></button> <button class="btn-danger" onclick="deleteMantenimiento(${m.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+        }
+        
+        window.showMantenimientoModal=function(m=null){
+            const isEdit=!!m; const modal=document.createElement('div'); modal.className='modal';
+            modal.innerHTML=`<div class="modal-content"><div class="modal-header"><h2>${isEdit?'Editar Mantenimiento':'Nuevo Mantenimiento'}</h2><button class="close-modal" onclick="closeModal()">&times;</button></div>
+            <form id="mantenimientoForm">${isEdit?`<input type="hidden" name="id" value="${m.id}">`:''}
+            <div class="form-group"><label>Equipo</label><input type="text" name="equipo_id" placeholder="ID del equipo" value="${isEdit?m.equipo_id||'':''}"></div>
+            <div class="form-group"><label>Tipo</label><select name="tipo"><option value="PREVENTIVO">Preventivo</option><option value="CORRECTIVO">Correctivo</option><option value="ALISTAMIENTO">Alistamiento</option></select></div>
+            <div class="form-group"><label>Fecha</label><input type="date" name="fecha" value="${isEdit?m.fecha:new Date().toISOString().split('T')[0]}"></div>
+            <div class="form-group"><label>Descripción</label><textarea name="descripcion">${isEdit?m.descripcion||'':''}</textarea></div>
+            <div class="form-group"><label>Costo</label><input type="number" name="costo_total" step="0.01" value="${isEdit?m.costo_total||0:0}"></div>
+            <div class="form-actions"><button type="submit" class="btn-primary">Guardar</button><button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button></div></form></div>`;
+            document.body.appendChild(modal);
+            document.getElementById('mantenimientoForm').addEventListener('submit', async(e)=>{
+                e.preventDefault(); const data=Object.fromEntries(new FormData(e.target)); const id=data.id; delete data.id;
+                try { if(isEdit&&id) await fetchAPI(`/mantenimientos/${id}`,{method:'PUT',body:JSON.stringify(data)}); else await fetchAPI('/mantenimientos',{method:'POST',body:JSON.stringify(data)});
+                showNotification(isEdit?'Mantenimiento actualizado':'Mantenimiento registrado','success'); closeModal(); loadPage('mantenimientos');
+                } catch(error){ showNotification(error.message,'error'); }
+            });
+        };
+        
+        window.editMantenimiento=async(id)=>{ const m=await fetchAPI('/mantenimientos'); const mantenimiento=m.find(x=>x.id==id); if(mantenimiento) showMantenimientoModal(mantenimiento); };
+        window.deleteMantenimiento=async(id)=>{ if(confirm('¿Eliminar?')){ await fetchAPI(`/mantenimientos/${id}`,{method:'DELETE'}); showNotification('Mantenimiento eliminado','success'); loadPage('mantenimientos'); } };
+        
+        // Órdenes de Trabajo
+        async function loadOrdenes(container) {
+            const ordenes=await fetchAPI('/ordenes-trabajo');
+            container.innerHTML=`<button class="btn" onclick="showOrdenModal()"><i class="fas fa-plus"></i> Nueva Orden</button>
+            <div class="table-container"><table><thead><tr><th>#</th><th>Cliente</th><th>Equipo</th><th>Fecha Inicio</th><th>Valor</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>${ordenes.map(o=>`<tr><td>${o.id}</td><td>${o.cliente_nombre||'-'}</td><td>${o.equipo_tipo||'-'}</td><td>${new Date(o.fecha_inicio).toLocaleDateString()}</td><td>$${Number(o.valor_total||0).toLocaleString()}</td><td><span class="badge ${o.estado==='activa'?'badge-success':'badge-warning'}">${o.estado||'activa'}</span></td><td><button class="btn-warning" onclick="editOrden(${o.id})"><i class="fas fa-edit"></i></button> <button class="btn-danger" onclick="deleteOrden(${o.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+        }
+        
+        window.showOrdenModal=function(o=null){
+            const isEdit=!!o; const modal=document.createElement('div'); modal.className='modal';
+            modal.innerHTML=`<div class="modal-content"><div class="modal-header"><h2>${isEdit?'Editar Orden':'Nueva Orden'}</h2><button class="close-modal" onclick="closeModal()">&times;</button></div>
+            <form id="ordenForm">${isEdit?`<input type="hidden" name="id" value="${o.id}">`:''}
+            <div class="form-group"><label>Cliente ID</label><input type="number" name="cliente_id" value="${isEdit?o.cliente_id||'':''}"></div>
+            <div class="form-group"><label>Equipo ID</label><input type="number" name="equipo_id" value="${isEdit?o.equipo_id||'':''}"></div>
+            <div class="form-group"><label>Fecha Inicio</label><input type="date" name="fecha_inicio" value="${isEdit?o.fecha_inicio:new Date().toISOString().split('T')[0]}"></div>
+            <div class="form-group"><label>Valor Total</label><input type="number" name="valor_total" step="0.01" value="${isEdit?o.valor_total||0:0}"></div>
+            <div class="form-actions"><button type="submit" class="btn-primary">Guardar</button><button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button></div></form></div>`;
+            document.body.appendChild(modal);
+            document.getElementById('ordenForm').addEventListener('submit', async(e)=>{
+                e.preventDefault(); const data=Object.fromEntries(new FormData(e.target)); const id=data.id; delete data.id;
+                try { if(isEdit&&id) await fetchAPI(`/ordenes-trabajo/${id}`,{method:'PUT',body:JSON.stringify(data)}); else await fetchAPI('/ordenes-trabajo',{method:'POST',body:JSON.stringify(data)});
+                showNotification(isEdit?'Orden actualizada':'Orden creada','success'); closeModal(); loadPage('ordenes');
+                } catch(error){ showNotification(error.message,'error'); }
+            });
+        };
+        
+        window.editOrden=async(id)=>{ const ordenes=await fetchAPI('/ordenes-trabajo'); const orden=ordenes.find(x=>x.id==id); if(orden) showOrdenModal(orden); };
+        window.deleteOrden=async(id)=>{ if(confirm('¿Eliminar?')){ await fetchAPI(`/ordenes-trabajo/${id}`,{method:'DELETE'}); showNotification('Orden eliminada','success'); loadPage('ordenes'); } };
+        
+        // Cotizaciones
+        async function loadCotizaciones(container) {
+            const cotizaciones=await fetchAPI('/cotizaciones');
+            container.innerHTML=`<button class="btn" onclick="showCotizacionModal()"><i class="fas fa-plus"></i> Nueva Cotización</button>
+            <div class="table-container"><table><thead><tr><th>#</th><th>Cliente</th><th>Equipo</th><th>Fecha</th><th>Valor</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>${cotizaciones.map(c=>`<tr><td>${c.id}</td><td>${c.cliente_nombre||'-'}</td><td>${c.equipo_tipo||'-'}</td><td>${new Date(c.fecha_emision).toLocaleDateString()}</td><td>$${Number(c.valor_total||0).toLocaleString()}</td><td><span class="badge ${c.estado==='pendiente'?'badge-warning':'badge-success'}">${c.estado||'pendiente'}</span></td><td><button class="btn-warning" onclick="editCotizacion(${c.id})"><i class="fas fa-edit"></i></button> <button class="btn-danger" onclick="deleteCotizacion(${c.id})"><i class="fas fa-trash"></i></button> <button class="btn-primary" onclick="convertirCotizacion(${c.id})" style="background:#28a745;">Convertir</button></td></tr>`).join('')}</tbody></table></div>`;
+        }
+        
+        window.showCotizacionModal=function(c=null){
+            const isEdit=!!c; const modal=document.createElement('div'); modal.className='modal';
+            modal.innerHTML=`<div class="modal-content"><div class="modal-header"><h2>${isEdit?'Editar Cotización':'Nueva Cotización'}</h2><button class="close-modal" onclick="closeModal()">&times;</button></div>
+            <form id="cotizacionForm">${isEdit?`<input type="hidden" name="id" value="${c.id}">`:''}
+            <div class="form-group"><label>Cliente ID</label><input type="number" name="cliente_id" value="${isEdit?c.cliente_id||'':''}"></div>
+            <div class="form-group"><label>Equipo ID</label><input type="number" name="equipo_id" value="${isEdit?c.equipo_id||'':''}"></div>
+            <div class="form-group"><label>Valor Total</label><input type="number" name="valor_total" step="0.01" value="${isEdit?c.valor_total||0:0}"></div>
+            <div class="form-actions"><button type="submit" class="btn-primary">Guardar</button><button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button></div></form></div>`;
+            document.body.appendChild(modal);
+            document.getElementById('cotizacionForm').addEventListener('submit', async(e)=>{
+                e.preventDefault(); const data=Object.fromEntries(new FormData(e.target)); const id=data.id; delete data.id;
+                data.numero_cotizacion=`COT-${Date.now()}`;
+                try { if(isEdit&&id) await fetchAPI(`/cotizaciones/${id}`,{method:'PUT',body:JSON.stringify(data)}); else await fetchAPI('/cotizaciones',{method:'POST',body:JSON.stringify(data)});
+                showNotification(isEdit?'Cotización actualizada':'Cotización creada','success'); closeModal(); loadPage('cotizaciones');
+                } catch(error){ showNotification(error.message,'error'); }
+            });
+        };
+        
+        window.editCotizacion=async(id)=>{ const cotizaciones=await fetchAPI('/cotizaciones'); const cotizacion=cotizaciones.find(x=>x.id==id); if(cotizacion) showCotizacionModal(cotizacion); };
+        window.deleteCotizacion=async(id)=>{ if(confirm('¿Eliminar?')){ await fetchAPI(`/cotizaciones/${id}`,{method:'DELETE'}); showNotification('Cotización eliminada','success'); loadPage('cotizaciones'); } };
+        window.convertirCotizacion=async(id)=>{ if(confirm('¿Convertir a orden de trabajo?')){ await fetchAPI(`/cotizaciones/${id}/convertir`,{method:'POST'}); showNotification('Convertida a orden','success'); loadPage('cotizaciones'); } };
+        
+        // Alertas
+        async function loadAlertas(container) {
+            const alertas=await fetchAPI('/alertas/vencimientos');
+            const alertasArray=Array.isArray(alertas)?alertas:[];
+            container.innerHTML=`<div class="table-container"><h2>Documentos por Vencer</h2><table><thead><tr><th>Tipo</th><th>Entidad</th><th>Documento</th><th>Fecha Vencimiento</th><th>Días</th><th>Estado</th></tr></thead>
+            <tbody>${alertasArray.length===0?'<tr><td colspan="6">No hay alertas</td></tr>':alertasArray.map(a=>{const d=parseInt(a.dias_restantes)||0; return`<tr><td>${a.tipo==='EQUIPO'?'🚜 Equipo':'👤 Empleado'}</td><td>${a.entidad_nombre||'-'}</td><td>${a.documento||'-'}</td><td>${new Date(a.fecha_vencimiento).toLocaleDateString()}</td><td>${d} días</td><td><span class="badge ${d<=7?'badge-danger':d<=15?'badge-warning':'badge-success'}">${d<=7?'URGENTE':d<=15?'Pronto':'Normal'}</span></td></tr>`}).join('')}</tbody></table></div>`;
+        }
+        
+        // Navegación principal
+        async function loadPage(page) {
+            const content = document.getElementById('mainContent');
+            content.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Cargando...</div>';
+            document.querySelectorAll('.sidebar-menu li a').forEach(link => link.classList.remove('active'));
+            if(event && event.target) event.target.classList.add('active');
+            
+            try {
+                switch(page) {
+                    case 'dashboard': await loadDashboard(content); break;
+                    case 'equipos': await loadEquipos(content); break;
+                    case 'centros-costo': await loadCentrosCosto(content); break;
+                    case 'clientes': await loadClientes(content); break;
+                    case 'mantenimientos': await loadMantenimientos(content); break;
+                    case 'ordenes': await loadOrdenes(content); break;
+                    case 'cotizaciones': await loadCotizaciones(content); break;
+                    case 'alertas': await loadAlertas(content); break;
+                case 'empleados':
+                case 'documentos':
+                    await loadDocumentos(content);
+                    break;
+                    await loadEmpleados(content);
+                    break;
+                    default: content.innerHTML = '<div class="table-container"><h2>Módulo en construcción</h2></div>';
+                }
+            } catch(error) {
+                content.innerHTML = `<div class="table-container"><p style="color:red;">Error: ${error.message}</p></div>`;
+            }
+        }
+        
+        // Iniciar
+        loadPage('dashboard');
+    </script>
+</body>
+</html>
+
+<script>
+    // Módulo de Empleados
+    async function loadEmpleados(container) {
+        try {
+            const empleados = await fetchAPI('/empleados');
+            
+            container.innerHTML = `
+                <button class="btn" onclick="showEmpleadoModal()"><i class="fas fa-plus"></i> Nuevo Empleado</button>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Cédula</th>
+                                <th>Cargo</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${empleados.map(e => `
+                                <tr>
+                                    <td>${e.nombres} ${e.apellidos}</td>
+                                    <td>${e.cedula}</td>
+                                    <td>${e.cargo || '-'}</td>
+                                    <td>${e.email || '-'}</td>
+                                    <td>${e.telefono || '-'}</td>
+                                    <td>
+                                        <button class="btn-warning" onclick="editEmpleado(${e.id})"><i class="fas fa-edit"></i></button>
+                                        <button class="btn-danger" onclick="deleteEmpleado(${e.id})"><i class="fas fa-trash"></i></button>
+                                        <button class="btn-primary" onclick="verDocumentosEmpleado(${e.id})" style="background:#17a2b8;"><i class="fas fa-folder-open"></i></button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                            ${empleados.length === 0 ? '<tr><td colspan="6" style="text-align:center;">No hay empleados registrados</td></tr>' : ''}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        } catch (error) {
+            container.innerHTML = `<div class="table-container"><p style="color:red;">Error: ${error.message}</p></div>`;
+        }
+    }
+    
+    window.showEmpleadoModal = function(empleado = null) {
+        const isEdit = !!empleado;
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>${isEdit ? 'Editar Empleado' : 'Nuevo Empleado'}</h2>
+                    <button class="close-modal" onclick="closeModal()">&times;</button>
+                </div>
+                <form id="empleadoForm">
+                    ${isEdit ? `<input type="hidden" name="id" value="${empleado.id}">` : ''}
+                    <div class="form-group">
+                        <label>Nombres *</label>
+                        <input type="text" name="nombres" required value="${isEdit ? (empleado.nombres || '') : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Apellidos *</label>
+                        <input type="text" name="apellidos" required value="${isEdit ? (empleado.apellidos || '') : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Cédula *</label>
+                        <input type="text" name="cedula" required value="${isEdit ? (empleado.cedula || '') : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Cargo</label>
+                        <input type="text" name="cargo" value="${isEdit ? (empleado.cargo || '') : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" value="${isEdit ? (empleado.email || '') : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" name="telefono" value="${isEdit ? (empleado.telefono || '') : ''}">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Guardar</button>
+                        <button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        
+        document.getElementById('empleadoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const id = data.id;
+            delete data.id;
+            
+            try {
+                if (isEdit && id) {
+                    await fetchAPI(`/empleados/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showNotification('Empleado actualizado', 'success');
+                } else {
+                    await fetchAPI('/empleados', { method: 'POST', body: JSON.stringify(data) });
+                    showNotification('Empleado creado', 'success');
+                }
+                closeModal();
+                loadPage('empleados');
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+    };
+    
+    window.editEmpleado = async function(id) {
+        try {
+            const empleados = await fetchAPI('/empleados');
+            const empleado = empleados.find(e => e.id == id);
+            if (empleado) showEmpleadoModal(empleado);
+        } catch (error) {
+            showNotification(error.message, 'error');
+        }
+    };
+    
+    window.deleteEmpleado = async function(id) {
+        if (confirm('¿Eliminar este empleado?')) {
+            try {
+                await fetchAPI(`/empleados/${id}`, { method: 'DELETE' });
+                showNotification('Empleado eliminado', 'success');
+                loadPage('empleados');
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        }
+    };
+    
+    window.verDocumentosEmpleado = async function(id) {
+        try {
+            const documentos = await fetchAPI(`/empleados/${id}/documentos`);
+            const empleados = await fetchAPI('/empleados');
+            const empleado = empleados.find(e => e.id == id);
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 600px;">
+                    <div class="modal-header">
+                        <h2>Documentos - ${empleado?.nombres} ${empleado?.apellidos}</h2>
+                        <button class="close-modal" onclick="closeModal()">&times;</button>
+                    </div>
+                    <button class="btn" onclick="showDocumentoEmpleadoModal(${id})" style="margin-bottom:1rem;"><i class="fas fa-plus"></i> Agregar Documento</button>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Tipo</th><th>Número</th><th>Fecha Exp.</th><th>Fecha Venc.</th><th>Estado</th></tr>
+                            </thead>
+                            <tbody>
+                                ${documentos.map(d => {
+                                    const dias = Math.ceil((new Date(d.fecha_vencimiento) - new Date()) / (1000 * 60 * 60 * 24));
+                                    const estadoClass = dias <= 7 ? 'badge-danger' : (dias <= 30 ? 'badge-warning' : 'badge-success');
+                                    return `
+                                        <tr>
+                                            <td>${d.tipo_documento}</td>
+                                            <td>${d.numero_documento || '-'}</td>
+                                            <td>${d.fecha_expedicion ? new Date(d.fecha_expedicion).toLocaleDateString() : '-'}</td>
+                                            <td>${new Date(d.fecha_vencimiento).toLocaleDateString()}</td>
+                                            <td><span class="badge ${estadoClass}">${dias} días</span></td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                                ${documentos.length === 0 ? '<tr><td colspan="5" style="text-align:center;">No hay documentos</td></tr>' : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        } catch (error) {
+            showNotification(error.message, 'error');
+        }
+    };
+    
+    window.showDocumentoEmpleadoModal = function(empleadoId) {
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Agregar Documento</h2>
+                    <button class="close-modal" onclick="closeModal()">&times;</button>
+                </div>
+                <form id="documentoEmpleadoForm">
+                    <input type="hidden" name="empleado_id" value="${empleadoId}">
+                    <div class="form-group">
+                        <label>Tipo Documento *</label>
+                        <select name="tipo_documento" required>
+                            <option value="">Seleccione...</option>
+                            <option value="CEDULA">Cédula</option>
+                            <option value="ARL">ARL</option>
+                            <option value="SEG_SOCIAL">Seguridad Social</option>
+                            <option value="CONTRATO">Contrato</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Número Documento</label>
+                        <input type="text" name="numero_documento">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Expedición</label>
+                        <input type="date" name="fecha_expedicion">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Vencimiento *</label>
+                        <input type="date" name="fecha_vencimiento" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Guardar</button>
+                        <button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        
+        document.getElementById('documentoEmpleadoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const empId = data.empleado_id;
+            delete data.empleado_id;
+            
+            try {
+                await fetchAPI(`/empleados/${empId}/documentos`, { method: 'POST', body: JSON.stringify(data) });
+                showNotification('Documento agregado', 'success');
+                closeModal();
+                verDocumentosEmpleado(empId);
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+    };
+</script>
+
+<script>
+    // Gestor Documental para Equipos
+    window.verDocumentosEquipo = async function(equipoId) {
+        try {
+            const documentos = await fetchAPI(`/documentos/equipo/${equipoId}`);
+            const equipos = await fetchAPI('/equipos');
+            const equipo = equipos.find(e => e.id == equipoId);
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 600px;">
+                    <div class="modal-header">
+                        <h2>Documentos - ${equipo?.tipo} (${equipo?.placa || equipo?.modelo})</h2>
+                        <button class="close-modal" onclick="closeModal()">&times;</button>
+                    </div>
+                    <button class="btn" onclick="showDocumentoEquipoModal(${equipoId})" style="margin-bottom:1rem;"><i class="fas fa-plus"></i> Agregar Documento</button>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Tipo</th><th>Número</th><th>Fecha Exp.</th><th>Fecha Venc.</th><th>Estado</th></tr>
+                            </thead>
+                            <tbody>
+                                ${documentos.map(d => {
+                                    const dias = Math.ceil((new Date(d.fecha_vencimiento) - new Date()) / (1000 * 60 * 60 * 24));
+                                    const estadoClass = dias <= 7 ? 'badge-danger' : (dias <= 30 ? 'badge-warning' : 'badge-success');
+                                    return `
+                                        <tr>
+                                            <td>${d.tipo_documento}</td>
+                                            <td>${d.numero_documento || '-'}</td>
+                                            <td>${d.fecha_expedicion ? new Date(d.fecha_expedicion).toLocaleDateString() : '-'}</td>
+                                            <td>${new Date(d.fecha_vencimiento).toLocaleDateString()}</td>
+                                            <td><span class="badge ${estadoClass}">${dias} días</span></td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                                ${documentos.length === 0 ? '<tr><td colspan="5" style="text-align:center;">No hay documentos</td></tr>' : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        } catch (error) {
+            showNotification(error.message, 'error');
+        }
+    };
+    
+    window.showDocumentoEquipoModal = function(equipoId) {
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Agregar Documento a Equipo</h2>
+                    <button class="close-modal" onclick="closeModal()">&times;</button>
+                </div>
+                <form id="documentoEquipoForm">
+                    <input type="hidden" name="equipo_id" value="${equipoId}">
+                    <div class="form-group">
+                        <label>Tipo Documento *</label>
+                        <select name="tipo_documento" required>
+                            <option value="">Seleccione...</option>
+                            <option value="SOAT">SOAT</option>
+                            <option value="TECNOMECANICA">Tecnomecánica</option>
+                            <option value="SEGURO">Seguro</option>
+                            <option value="FACTURA">Factura</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Número Documento</label>
+                        <input type="text" name="numero_documento">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Expedición</label>
+                        <input type="date" name="fecha_expedicion">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Vencimiento *</label>
+                        <input type="date" name="fecha_vencimiento" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Guardar</button>
+                        <button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        
+        document.getElementById('documentoEquipoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const eqId = data.equipo_id;
+            delete data.equipo_id;
+            
+            try {
+                await fetchAPI(`/documentos/equipo/${eqId}`, { method: 'POST', body: JSON.stringify(data) });
+                showNotification('Documento agregado', 'success');
+                closeModal();
+                verDocumentosEquipo(eqId);
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+    };
+    
+    // Agregar botón de documentos en la tabla de equipos
+    // Esta función actualizará la tabla para incluir el botón de documentos
+    const originalLoadEquipos = loadEquipos;
+    window.loadEquipos = async function(container) {
+        const equipos = await fetchAPI('/equipos');
+        const centros = await fetchAPI('/centros-costo');
+        window.equiposCentros = centros;
+        container.innerHTML = `
+            <button class="btn" onclick="showEquipoModal()"><i class="fas fa-plus"></i> Nuevo Equipo</button>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead><tr><th>Tipo</th><th>Marca</th><th>Modelo</th><th>Placa</th><th>Estado</th><th>Centro Costo</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        ${equipos.map(e => `
+                            <tr>
+                                <td>${e.tipo || '-'}</td>
+                                <td>${e.marca || '-'}</td>
+                                <td>${e.modelo || '-'}</td>
+                                <td>${e.placa || '-'}</td>
+                                <td><span class="badge ${e.estado === 'disponible' ? 'badge-success' : 'badge-warning'}">${e.estado || 'disponible'}</span></td>
+                                <td>${e.centro_costo_nombre || '-'}</td>
+                                <td>
+                                    <button class="btn-warning" onclick="editEquipo(${e.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-danger" onclick="deleteEquipo(${e.id})"><i class="fas fa-trash"></i></button>
+                                    <button class="btn-primary" onclick="verDocumentosEquipo(${e.id})" style="background:#17a2b8;"><i class="fas fa-folder-open"></i></button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    };
+</script>
+
+<script>
+    // Función loadEquipos actualizada con botón de documentos
+    window.loadEquiposOriginal = window.loadEquipos;
+    
+    window.loadEquipos = async function(container) {
+        try {
+            const equipos = await fetchAPI('/equipos');
+            const centros = await fetchAPI('/centros-costo');
+            window.equiposCentros = centros;
+            
+            container.innerHTML = `
+                <button class="btn" onclick="showEquipoModal()"><i class="fas fa-plus"></i> Nuevo Equipo</button>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Marca</th>
+                                <th>Modelo</th>
+                                <th>Placa</th>
+                                <th>Estado</th>
+                                <th>Centro Costo</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${equipos.map(e => `
+                                <tr>
+                                    <td>${e.tipo || '-'}</td>
+                                    <td>${e.marca || '-'}</td>
+                                    <td>${e.modelo || '-'}</td>
+                                    <td>${e.placa || '-'}</td>
+                                    <td><span class="badge ${e.estado === 'disponible' ? 'badge-success' : 'badge-warning'}">${e.estado || 'disponible'}</span></td>
+                                    <td>${e.centro_costo_nombre || '-'}</td>
+                                    <td>
+                                        <button class="btn-warning" onclick="editEquipo(${e.id})"><i class="fas fa-edit"></i></button>
+                                        <button class="btn-danger" onclick="deleteEquipo(${e.id})"><i class="fas fa-trash"></i></button>
+                                        <button class="btn-primary" onclick="verDocumentosEquipo(${e.id})" style="background:#17a2b8;"><i class="fas fa-folder-open"></i> Docs</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        } catch (error) {
+            container.innerHTML = `<div class="table-container"><p style="color:red;">Error: ${error.message}</p></div>`;
+        }
+    };
+</script>
+
+<script>
+    // Función loadEmpleados actualizada con botón de documentos
+    window.loadEmpleadosOriginal = window.loadEmpleados;
+    
+    window.loadEmpleados = async function(container) {
+        try {
+            const empleados = await fetchAPI('/empleados');
+            
+            container.innerHTML = `
+                <button class="btn" onclick="showEmpleadoModal()"><i class="fas fa-plus"></i> Nuevo Empleado</button>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Cédula</th>
+                                <th>Cargo</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${empleados.map(e => `
+                                <tr>
+                                    <td>${e.nombres} ${e.apellidos}</td>
+                                    <td>${e.cedula}</td>
+                                    <td>${e.cargo || '-'}</td>
+                                    <td>${e.email || '-'}</td>
+                                    <td>${e.telefono || '-'}</td>
+                                    <td>
+                                        <button class="btn-warning" onclick="editEmpleado(${e.id})"><i class="fas fa-edit"></i></button>
+                                        <button class="btn-danger" onclick="deleteEmpleado(${e.id})"><i class="fas fa-trash"></i></button>
+                                        <button class="btn-primary" onclick="verDocumentosEmpleado(${e.id})" style="background:#17a2b8;"><i class="fas fa-folder-open"></i> Docs</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                            ${empleados.length === 0 ? '<tr><td colspan="6" style="text-align:center;">No hay empleados registrados</td>' : ''}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        } catch (error) {
+            container.innerHTML = `<div class="table-container"><p style="color:red;">Error: ${error.message}</p></div>`;
+        }
+    };
+</script>
+
+<script>
+    // Página de Gestor Documental (resumen global)
+    async function loadDocumentos(container) {
+        try {
+            // Obtener equipos con documentos
+            const equipos = await fetchAPI('/equipos');
+            const empleados = await fetchAPI('/empleados');
+            
+            // Obtener documentos de cada equipo
+            let todosDocumentos = [];
+            
+            for (const equipo of equipos) {
+                const docs = await fetchAPI(`/documentos/equipo/${equipo.id}`);
+                docs.forEach(doc => {
+                    todosDocumentos.push({
+                        tipo: 'EQUIPO',
+                        nombre: `${equipo.tipo} (${equipo.placa || equipo.modelo})`,
+                        documento: doc.tipo_documento,
+                        fecha_vencimiento: doc.fecha_vencimiento,
+                        numero: doc.numero_documento
+                    });
+                });
+            }
+            
+            // Obtener documentos de cada empleado
+            for (const empleado of empleados) {
+                const docs = await fetchAPI(`/empleados/${empleado.id}/documentos`);
+                docs.forEach(doc => {
+                    todosDocumentos.push({
+                        tipo: 'EMPLEADO',
+                        nombre: `${empleado.nombres} ${empleado.apellidos}`,
+                        documento: doc.tipo_documento,
+                        fecha_vencimiento: doc.fecha_vencimiento,
+                        numero: doc.numero_documento
+                    });
+                });
+            }
+            
+            // Ordenar por fecha de vencimiento
+            todosDocumentos.sort((a, b) => new Date(a.fecha_vencimiento) - new Date(b.fecha_vencimiento));
+            
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>Total Documentos</h3>
+                        <div class="number">${todosDocumentos.length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-tractor"></i>
+                        <h3>Documentos Equipos</h3>
+                        <div class="number">${todosDocumentos.filter(d => d.tipo === 'EQUIPO').length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Documentos Empleados</h3>
+                        <div class="number">${todosDocumentos.filter(d => d.tipo === 'EMPLEADO').length}</div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <h2>Todos los Documentos</h2>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Entidad</th>
+                                <th>Documento</th>
+                                <th>Número</th>
+                                <th>Fecha Vencimiento</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${todosDocumentos.map(d => {
+                                const dias = Math.ceil((new Date(d.fecha_vencimiento) - new Date()) / (1000 * 60 * 60 * 24));
+                                const estadoClass = dias <= 7 ? 'badge-danger' : (dias <= 30 ? 'badge-warning' : 'badge-success');
+                                const estadoText = dias <= 7 ? 'URGENTE' : (dias <= 30 ? 'Pronto a vencer' : 'Vigente');
+                                return `
+                                    <tr>
+                                        <td>${d.tipo === 'EQUIPO' ? '🚜 Equipo' : '👤 Empleado'}</td>
+                                        <td>${d.nombre}</td>
+                                        <td>${d.documento}</td>
+                                        <td>${d.numero || '-'}</td>
+                                        <td>${new Date(d.fecha_vencimiento).toLocaleDateString()}</td>
+                                        <td><span class="badge ${estadoClass}">${estadoText} (${dias} días)</span></td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                            ${todosDocumentos.length === 0 ? '<tr><td colspan="6" style="text-align:center;">No hay documentos registrados</td>' : ''}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        } catch (error) {
+            container.innerHTML = `<div class="table-container"><p style="color:red;">Error: ${error.message}</p></div>`;
+        }
+    }
+</script>
+
+<script>
+    // Actualizar el switch de páginas si es necesario
+    // Asegurar que todos los cases existen
+    const originalLoadPage = loadPage;
+    window.loadPage = async function(page) {
+        const content = document.getElementById('mainContent');
+        content.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Cargando...</div>';
+        
+        document.querySelectorAll('.sidebar-menu li a').forEach(link => link.classList.remove('active'));
+        if(event && event.target) event.target.classList.add('active');
+        
+        try {
+            switch(page) {
+                case 'dashboard': await loadDashboard(content); break;
+                case 'equipos': await loadEquipos(content); break;
+                case 'centros-costo': await loadCentrosCosto(content); break;
+                case 'clientes': await loadClientes(content); break;
+                case 'mantenimientos': await loadMantenimientos(content); break;
+                case 'ordenes': await loadOrdenes(content); break;
+                case 'cotizaciones': await loadCotizaciones(content); break;
+                case 'empleados': await loadEmpleados(content); break;
+                case 'documentos': await loadDocumentos(content); break;
+                case 'alertas': await loadAlertas(content); break;
+                default: content.innerHTML = '<div class="table-container"><h2>Módulo en construcción</h2></div>';
+            }
+        } catch(error) {
+            content.innerHTML = `<div class="table-container"><p style="color:red;">Error: ${error.message}</p></div>`;
+        }
+    };
+</script>

@@ -1,0 +1,253 @@
+.areconsa-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 10px;
+}
+
+.areconsa-floating-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.areconsa-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.12s ease;
+  text-decoration: none;
+}
+
+.areconsa-pill-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+.areconsa-floating-bar .areconsa-pill-btn {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.areconsa-floating-bar .areconsa-pill-btn:hover { background: #f1f5f9; }
+
+.areconsa-bell-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.areconsa-bell-badge.hidden { display: none; }
+
+.areconsa-notif-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  z-index: 9999;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 64px 16px 24px;
+}
+
+.areconsa-notif-backdrop.open { display: flex; }
+
+.areconsa-notif-dialog {
+  width: 100%;
+  max-width: 660px;
+  max-height: 82vh;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 18px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.26);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: areconsaFadeIn 0.16s ease-out;
+}
+
+@keyframes areconsaFadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.areconsa-notif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.areconsa-notif-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.areconsa-notif-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.areconsa-mark-read-btn {
+  background: #3897f0;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.areconsa-mark-read-btn:hover { background: #2563eb; }
+
+.areconsa-notif-close {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: #334155;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.areconsa-notif-body {
+  padding: 16px 22px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.areconsa-notif-card {
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+  border-left: 4px solid #f59e0b;
+  background: #fff6e5;
+}
+
+.areconsa-notif-card.vencido {
+  background: #fef2f2;
+  border-left-color: #ef4444;
+}
+
+.areconsa-notif-card.leida { opacity: 0.64; }
+.areconsa-notif-card:hover { transform: translateY(-1px); }
+
+.areconsa-notif-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.areconsa-notif-card-detail {
+  font-size: 13.5px;
+  color: #334155;
+  margin-bottom: 5px;
+}
+
+.areconsa-notif-card-time { font-size: 12px; color: #64748b; }
+
+.areconsa-notif-empty {
+  text-align: center;
+  padding: 36px 16px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* ==================== MODO OSCURO GLOBAL ==================== */
+html[data-theme="dark"] body { background-color: #0f172a !important; color: #e2e8f0 !important; }
+html[data-theme="dark"] .header {
+  background: linear-gradient(135deg, #0b1324 0%, #162238 100%) !important;
+  border-bottom: 1px solid #1e293b;
+}
+html[data-theme="dark"] .sidebar { background: #111827 !important; border-right: 1px solid #1f2937; }
+html[data-theme="dark"] .main-content { background-color: #0f172a !important; }
+
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .kpi,
+html[data-theme="dark"] .modal-box,
+html[data-theme="dark"] .table-container,
+html[data-theme="dark"] .chart-card,
+html[data-theme="dark"] [style*="background: white"],
+html[data-theme="dark"] [style*="background:white"],
+html[data-theme="dark"] [style*="background: #fff"],
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background-color: white"],
+html[data-theme="dark"] [style*="background-color: #fff"] {
+  background-color: #1e293b !important;
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] label,
+html[data-theme="dark"] strong { color: #f8fafc; }
+
+html[data-theme="dark"] th {
+  background: #0f172a !important;
+  color: #cbd5e1 !important;
+  border-bottom: 1px solid #334155 !important;
+}
+
+html[data-theme="dark"] td {
+  border-bottom: 1px solid #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] tr:hover td { background: rgba(51, 65, 85, 0.35) !important; }
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid #475569 !important;
+}
+
+html[data-theme="dark"] input[readonly] { background: #172033 !important; color: #94a3b8 !important; }
+html[data-theme="dark"] .areconsa-floating-bar .areconsa-pill-btn { background: #1e293b; color: #f8fafc; border-color: #334155; }
+html[data-theme="dark"] .areconsa-notif-dialog { background: #1e293b; color: #f8fafc; }
+html[data-theme="dark"] .areconsa-notif-header { border-bottom-color: #334155; }
+html[data-theme="dark"] .areconsa-notif-close { color: #cbd5e1; }
+html[data-theme="dark"] .areconsa-notif-card { background: rgba(245, 158, 11, 0.16); }
+html[data-theme="dark"] .areconsa-notif-card.vencido { background: rgba(239, 68, 68, 0.18); }
+html[data-theme="dark"] .areconsa-notif-card-title { color: #f8fafc; }
+html[data-theme="dark"] .areconsa-notif-card-detail { color: #cbd5e1; }
+html[data-theme="dark"] .areconsa-notif-card-time { color: #94a3b8; }

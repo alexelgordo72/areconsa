@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Combustible - Areconsa</title>
+  <link rel="stylesheet" href="css/ui-shell.css?v=20261130">
+  <script>document.documentElement.setAttribute("data-theme", localStorage.getItem("areconsa_theme") || "light");</script>
+  <script src="js/ui-shell.js?v=20261130" defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #1e293b; }
+    .container { max-width: 1280px; margin: auto; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #fff; padding: 14px 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.06); border-left: 4px solid #1d4ed8; }
+    .kpi span { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; }
+    .kpi strong { display: block; font-size: 22px; margin-top: 4px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { padding: 10px 15px; border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .tab-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    html[data-theme="dark"] .tab-btn { background: #1e293b; color: #cbd5e1; border-color: #334155; }
+    html[data-theme="dark"] .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+    button { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn-primary { background: #1d4ed8; color: #fff; }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-warning { background: #b45309; color: #fff; }
+    .btn-danger  { background: #dc2626; color: #fff; }
+    .btn-dark    { background: #334155; color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 9px 8px; text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 700; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .bg-ok { background: #dcfce7; color: #166534; }
+    .bg-warn { background: #fef3c7; color: #92400e; }
+    .bg-err { background: #fee2e2; color: #991b1b; }
+    .bg-info { background: #dbeafe; color: #1e40af; }
+    .sub-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 10px; }
+    html[data-theme="dark"] .sub-card { border-color: #334155; }
+    .calc-box { background: #f8fafc; padding: 10px 14px; border-radius: 8px; border-left: 4px solid #0284c7; font-size: 13.5px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 18px; }
+    html[data-theme="dark"] .calc-box { background: #0f172a; border-left-color: #38bdf8; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.52); justify-content: center; align-items: center; z-index: 9998; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 10px; padding: 20px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; }
+  </style>
+
+<style id="combustible-layout-fix">
+  #combustible-panel-body .kpis { display: grid !important; grid-template-columns: repeat(5, minmax(150px, 1fr)) !important; gap: 12px !important; margin-bottom: 16px !important; }
+  @media (max-width: 900px) { #combustible-panel-body .kpis { grid-template-columns: repeat(2, minmax(150px, 1fr)) !important; } }
+  #combustible-panel-body .tabs { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin-bottom: 16px !important; }
+  #combustible-panel-body .tab-panel { display: none !important; }
+  #combustible-panel-body .tab-panel.active { display: block !important; }
+  #combustible-panel-body .form-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important; gap: 12px !important; margin-bottom: 12px !important; align-items: end; }
+  #combustible-panel-body .card { padding: 18px !important; margin-bottom: 16px !important; border-radius: 10px !important; }
+  #combustible-panel-body input, #combustible-panel-body select, #combustible-panel-body textarea { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  #combustible-panel-body table input, #combustible-panel-body table select { width: auto !important; min-width: 85px; }
+  #combustible-panel-body .modal, .modal#modal-maquina, .modal#modal-sol-entrega { display: none !important; position: fixed !important; inset: 0 !important; background: rgba(15, 23, 42, 0.55) !important; justify-content: center !important; align-items: center !important; z-index: 9998 !important; padding: 16px !important; }
+  #combustible-panel-body .modal.open, .modal#modal-maquina.open, .modal#modal-sol-entrega.open { display: flex !important; }
+  .modal-box { background: #ffffff !important; color: #0f172a !important; border-radius: 10px !important; padding: 20px !important; width: 100% !important; max-width: 520px !important; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3) !important; }
+  html[data-theme="dark"] .modal-box { background: #1e293b !important; color: #f8fafc !important; border: 1px solid #334155 !important; }
+</style>
+
+
+<style id="combustible-table-polish">
+  #combustible-panel-body .kpis {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(160px, 1fr)) !important;
+    gap: 12px !important;
+    margin-bottom: 16px !important;
+  }
+  @media (max-width: 1000px) {
+    #combustible-panel-body .kpis { grid-template-columns: repeat(2, minmax(150px, 1fr)) !important; }
+  }
+  #combustible-panel-body .kpi {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 14px 16px !important;
+    border-radius: 10px !important;
+  }
+  #combustible-panel-body .kpi span {
+    display: block !important;
+    line-height: 1.3 !important;
+  }
+  #combustible-panel-body .kpi strong {
+    display: block !important;
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+  }
+  #combustible-panel-body .tabs {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)) !important;
+    gap: 8px !important;
+    margin-bottom: 16px !important;
+  }
+  #combustible-panel-body .tab-btn {
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+</style>
+
+
+<style id="combustible-blue-buttons">
+  #combustible-panel-body .tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-bottom: 16px !important;
+  }
+  #combustible-panel-body .tab-btn,
+  #combustible-panel-body button.tab-btn {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    border: 1px solid #1e40af !important;
+    border-radius: 8px !important;
+    padding: 9px 14px !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    width: auto !important;
+    max-width: none !important;
+    box-shadow: 0 2px 5px rgba(29, 78, 216, 0.22) !important;
+    transition: background 0.15s ease, transform 0.15s ease !important;
+  }
+  #combustible-panel-body .tab-btn:hover,
+  #combustible-panel-body button.tab-btn:hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  #combustible-panel-body .tab-btn.active,
+  #combustible-panel-body button.tab-btn.active {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35) !important;
+  }
+  #combustible-panel-body .btn-primary {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    border: 1px solid #1e40af !important;
+    border-radius: 8px !important;
+  }
+  #combustible-panel-body .btn-primary:hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
+  }
+</style>
+
+
+<style id="combustible-custom-buttons">
+  button[onclick*="abrirModalMaquina"] {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    border: 1px solid #1e40af !important;
+    border-radius: 7px !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12) !important;
+  }
+  button[onclick*="abrirModalMaquina"]:hover {
+    background: #1e40af !important;
+  }
+  button[onclick*="guardarCuadre"] {
+    background: #15803d !important;
+    color: #ffffff !important;
+    border: 1px solid #166534 !important;
+    border-radius: 8px !important;
+    padding: 10px 16px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 4px rgba(21, 128, 61, 0.22) !important;
+  }
+  button[onclick*="guardarCuadre"]:hover {
+    background: #166534 !important;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="toolbar">
+    <div>
+      <h1 style="margin:0;">⛽ Gestión de Combustible (ISO GO-PRD-001)</h1>
+      <small style="color:#64748b;">Control de bidón/tina en litros (÷ 3.78), volquetas en EDS, talonarios, solicitudes y consumo mensual</small>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <label style="margin:0;">Mes:
+        <input type="month" id="filtro-mes" style="width:auto; display:inline-block;" onchange="cargarTodo()" />
+      </label>
+      <button class="btn-success" onclick="exportarExcel()">📥 Exportar Excel (GO-FOR 001-005)</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi" style="border-left-color:#0284c7;"><span>Saldo Actual Bidón (MAQ 1)</span><strong id="kpi-saldo">0 gal</strong></div>
+    <div class="kpi" style="border-left-color:#15803d;"><span>Despachado Bidón (Mes)</span><strong id="kpi-bidon">0 gal</strong></div>
+    <div class="kpi" style="border-left-color:#d97706;"><span>Compras EDS Bidón (Mes)</span><strong id="kpi-eds">$0</strong></div>
+    <div class="kpi" style="border-left-color:#7c3aed;"><span>Volquetas / Vehículos (Mes)</span><strong id="kpi-volquetas">0 gal</strong></div>
+    <div class="kpi" style="border-left-color:#dc2626;"><span>Solicitudes Pendientes</span><strong id="kpi-solicitudes">0</strong></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="verTab('tab-bidon', this)">1. Tanqueo Diario Bidón (GO-FOR-005)</button>
+    <button class="tab-btn" onclick="verTab('tab-volquetas', this)">2. Volquetas / Vehículos EDS</button>
+    <button class="tab-btn" onclick="verTab('tab-kardex', this)">3. Kardex Bidón y EDS (GO-FOR-004)</button>
+    <button class="tab-btn" onclick="verTab('tab-solicitudes', this)">4. Solicitudes (GO-FOR-001)</button>
+    <button class="tab-btn" onclick="verTab('tab-talonarios', this)">5. Talonarios (GO-FOR-002)</button>
+    <button class="tab-btn" onclick="verTab('tab-consumo', this)">6. Consumo Mensual (GO-FOR-003)</button>
+  </div>
+
+  <!-- TAB 1: GO-FOR-005 -->
+  <div id="tab-bidon" class="tab-panel active">
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">Registrar Cuadre Diario del Contador (Bidón / Tina)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn-dark btn-sm" onclick="abrirModalMaquina()">+ Nueva Máquina Amarilla</button><button type="button" class="btn-primary btn-sm" onclick="abrirModalOperario()">+ Nuevo Operario</button></div>
+      </div>
+      <div class="form-grid">
+        <div><label>Fecha *</label><input type="date" id="c-fecha" /></div>
+        <div><label>Responsable / Camión Tina *</label><select id="c-responsable"><option value="">-- Cargando empleados... --</option></select></div>
+        <div><label>Dato Inicial Contador (Litros) *</label><input type="number" step="0.01" id="c-ini" oninput="recalcularCuadre()" /></div>
+        <div><label>Dato Final Contador (Litros) *</label><input type="number" step="0.01" id="c-fin" oninput="recalcularCuadre()" /></div>
+      </div>
+
+      <div class="calc-box">
+        <div>Total Contador: <strong id="calc-litros">0.00 L</strong> (<strong id="calc-galones">0.000 gal</strong>)</div>
+        <div>Suma Recibos Máquinas: <strong id="calc-rec-litros">0.00 L</strong> (<strong id="calc-rec-gal">0.000 gal</strong>)</div>
+        <div>Diferencia (Contador - Recibos): <strong id="calc-dif">0.000 gal</strong></div>
+      </div>
+
+      <div class="toolbar" style="margin-bottom:8px;">
+        <h3 style="margin:0;">Máquinas Tanqueadas en la Jornada</h3>
+        <button type="button" class="btn-primary btn-sm" onclick="agregarFilaDespacho()">+ Agregar Máquina</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Máquina / Equipo *</th>
+              <th>Operario</th>
+              <th>Recibo # *</th>
+              <th>Litros *</th>
+              <th>Galones (÷3.78)</th>
+              <th>Horómetro Ini</th>
+              <th>Horómetro Fin</th>
+              <th>Novedades</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-despachos-form"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+        <button class="btn-success" onclick="guardarCuadre()">💾 Guardar Cuadre Diario y Descontar del Bidón</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Historial de Cuadres Diarios (GO-FOR-005)</h3>
+      <div id="lista-cuadres">Cargando...</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: VOLQUETAS Y VEHÍCULOS EDS -->
+  <div id="tab-volquetas" class="tab-panel">
+    <div class="card">
+      <h2 style="margin-top:0;">Registrar Tanqueo Directo en EDS (Volquetas / Camionetas)</h2>
+      <div class="form-grid">
+        <div><label>Equipo / Placa *</label><select id="v-equipo"></select></div>
+        <div><label>Fecha *</label><input type="date" id="v-fecha" /></div>
+        <div><label>Conductor</label><input id="v-conductor" placeholder="Nombre del conductor" /></div>
+        <div><label>Estación de Servicio (EDS)</label><input id="v-eds" value="ESTACION DE SERVICIO PRIMAX GLOBO LLANTAS" /></div>
+        <div><label># Recibo / Factura</label><input id="v-recibo" placeholder="Consecutivo recibo" /></div>
+        <div><label>Tipo Combustible *</label><select id="v-tipo"></select></div>
+        <div><label>Galones *</label><input type="number" step="0.001" id="v-galones" oninput="calcTotalVolq()" /></div>
+        <div><label>Valor por Galón ($) *</label><input type="number" step="1" id="v-valor-gal" value="11110" oninput="calcTotalVolq()" /></div>
+        <div><label>Total ($) (Automático)</label><input id="v-total" readonly /></div>
+        <div><label>Km Inicial</label><input type="number" id="v-km-ini" /></div>
+        <div><label>Km Final</label><input type="number" id="v-km-fin" /></div>
+        <div><label>Centro de Costo</label><select id="v-cc"></select></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <label style="display:inline-flex; align-items:center; gap:6px; margin:0; width:auto;">
+          <input type="checkbox" id="v-lleno" checked style="width:auto;" /> Tanque completamente lleno (para calcular km/gal)
+        </label>
+        <button class="btn-primary" onclick="guardarVolqueta()">💾 Guardar Tanqueo EDS</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Registros de Volquetas y Vehículos</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Equipo</th><th>Conductor</th><th>EDS</th><th>Recibo</th><th>Tipo</th><th>Galones</th><th>$/Gal</th><th>Total</th><th>Km Ini / Fin</th><th></th></tr>
+          </thead>
+          <tbody id="tbody-volquetas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: GO-FOR-004 KARDEX BIDÓN Y RELACIÓN EDS -->
+  <div id="tab-kardex" class="tab-panel">
+    <div class="card">
+      <h2 style="margin-top:0;">Registrar Compra EDS para Bidón / Ajuste Saldo (GO-FOR-004)</h2>
+      <div class="form-grid">
+        <div><label>Fecha *</label><input type="date" id="k-fecha" /></div>
+        <div>
+          <label>Tipo Movimiento *</label>
+          <select id="k-tipo">
+            <option value="INGRESO_EDS">Compra EDS para Bidón (Ingreso)</option>
+            <option value="SALDO_INICIAL">Saldo Inicial en Tanque</option>
+            <option value="DESPACHO_MAQUINAS">Ajuste Salida Manual</option>
+          </select>
+        </div>
+        <div><label>Responsable</label><input id="k-resp" value="LUIS VALENCIA" /></div>
+        <div><label>EDS / Origen</label><input id="k-eds" value="ESTACION DE SERVICIO PRIMAX GLOBO LLANTAS" /></div>
+        <div><label>Placa Registrada</label><input id="k-placa" value="GESTIONDER" /></div>
+        <div><label># Recibo / Factura</label><input id="k-recibo" placeholder="Ej: 8420716" /></div>
+        <div><label>Galones *</label><input type="number" step="0.001" id="k-gal" oninput="calcTotalKardex()" /></div>
+        <div><label>Precio Unitario ($)</label><input type="number" step="1" id="k-precio" value="11110" oninput="calcTotalKardex()" /></div>
+        <div><label>Valor Total ($)</label><input id="k-valor" readonly /></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn-success" onclick="guardarMovimientoBidon()">💾 Registrar en Kardex Bidón</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Kardex Diario de Suministro de Bidón (GO-FOR-004)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Saldo Anterior</th><th>Fecha</th><th>Responsable</th><th>EDS / Destino</th><th># Recibo</th><th>Ingreso EDS (Gal)</th><th>Salida Máquinas (Gal)</th><th>Saldo Restante</th><th>Valor EDS</th><th></th></tr>
+          </thead>
+          <tbody id="tbody-kardex"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: GO-FOR-001 SOLICITUDES -->
+  <div id="tab-solicitudes" class="tab-panel">
+    <div class="card">
+      <h2 style="margin-top:0;">Nueva Solicitud de Combustible (GO-FOR-001)</h2>
+      <div class="form-grid">
+        <div><label>Fecha Solicitud *</label><input type="date" id="s-fecha" /></div>
+        <div><label>Operario *</label><select id="s-operario"><option value="">-- Seleccione operario --</option></select></div>
+        <div><label>Equipo / Vehículo *</label><select id="s-equipo"></select></div>
+        <div><label>Sitio de Abastecimiento</label><input id="s-sitio" placeholder="Obra / Frente de trabajo" /></div>
+        <div><label>Observaciones</label><input id="s-obs" placeholder="Notas opcionales" /></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn-primary" onclick="guardarSolicitud()">+ Registrar Solicitud</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Control de Solicitudes y Entregas</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Fecha Sol.</th><th>Operario</th><th>Equipo</th><th>Sitio</th><th>Estado</th><th>Entrega</th><th>Talonario #</th><th>Litros / Gal</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="tbody-solicitudes"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: GO-FOR-002 TALONARIOS -->
+  <div id="tab-talonarios" class="tab-panel">
+    <div class="card">
+      <h2 style="margin-top:0;">Asignar Talonario de Combustible (GO-FOR-002)</h2>
+      <div class="form-grid">
+        <div><label>Consecutivo Inicial *</label><input type="number" id="t-ini" placeholder="Ej: 9551" /></div>
+        <div><label>Consecutivo Final *</label><input type="number" id="t-fin" placeholder="Ej: 9600" /></div>
+        <div><label>Operario Responsable *</label><input id="t-resp" value="LUIS VALENCIA" /></div>
+        <div><label>Fecha de Entrega *</label><input type="date" id="t-fecha" /></div>
+        <div><label>Observación</label><input id="t-obs" placeholder="Ej: Talonario #12" /></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn-primary" onclick="guardarTalonario()">💾 Registrar Talonario</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Relación de Talonarios Entregados</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Consecutivo Ini</th><th>Consecutivo Fin</th><th>Operario</th><th>Fecha Entrega</th><th>Recibos Usados</th><th>Estado</th><th>Observación</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="tbody-talonarios"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: GO-FOR-003 CONSUMO MENSUAL -->
+  <div id="tab-consumo" class="tab-panel">
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">Consumo Mensual por Equipo / Volqueta (GO-FOR-003)</h2>
+        <input id="filtro-consumo-eq" placeholder="Filtrar por equipo o placa..." oninput="cargarConsumoMensual()" style="max-width:260px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Origen</th><th>Equipo / Volqueta</th><th>Conductor</th><th>Inicial</th><th>Final</th><th>Trabajo</th><th>Galones</th><th>Consumo / Rendimiento</th><th>Recibo #</th><th>Novedades</th></tr>
+          </thead>
+          <tbody id="tbody-consumo"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVA MAQUINA -->
+<div id="modal-maquina" class="modal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Registrar Máquina Amarilla</h3>
+    <div style="margin-bottom:10px;"><label>Nombre de la Máquina *</label><input id="m-nombre" placeholder="Ej: EXCAVADORA CAT 320D" /></div>
+    <div style="margin-bottom:14px;"><label>Horómetro Actual</label><input type="number" step="0.01" id="m-horo" value="0" /></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn-dark" onclick="cerrarModalMaquina()">Cancelar</button>
+      <button class="btn-success" onclick="guardarMaquina()">Guardar Máquina</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DESPACHAR SOLICITUD -->
+<div id="modal-sol-entrega" class="modal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Registrar Entrega de Solicitud (GO-FOR-001)</h3>
+    <input type="hidden" id="se-id" />
+    <div style="margin-bottom:10px;"><label>Fecha Entrega *</label><input type="date" id="se-fecha" /></div>
+    <div style="margin-bottom:10px;"><label>No. Talonario / Recibo *</label><input id="se-recibo" /></div>
+    <div style="margin-bottom:10px;"><label>Cantidad Suministrada (Litros) *</label><input type="number" step="0.01" id="se-litros" oninput="document.getElementById('se-gal').value = this.value ? (Number(this.value)/3.78).toFixed(3) : ''" /></div>
+    <div style="margin-bottom:10px;"><label>Equivalente en Galones (÷ 3.78)</label><input id="se-gal" readonly /></div>
+    <div style="margin-bottom:14px;"><label>Responsable Abastecimiento</label><input id="se-resp" value="LUIS VALENCIA" /></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn-dark" onclick="document.getElementById('modal-sol-entrega').classList.remove('open')">Cancelar</button>
+      <button class="btn-success" onclick="confirmarEntregaSolicitud()">Confirmar Entrega</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = window.location.hostname.includes('areconsa.com.co') ? 'https://api.areconsa.com.co/api' : '/api';
+const FACTOR = 3.78;
+let catalogos = { equipos: [], maquinas: [], tipos: [], centros_costo: [] };
+
+function headers() {
+  const token = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+  return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+}
+
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(`${API}${path}`, { ...opts, headers: headers() });
+  if (res.status === 401) { window.location.href = 'login.html'; return null; }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Error en servidor');
+  return data;
+}
+
+function fmtFecha(f) { return f ? String(f).slice(0, 10) : '-'; }
+function fmtNum(n, dec = 2) { return Number(n || 0).toLocaleString('es-CO', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+function fmtMoney(n) { return '$' + Math.round(Number(n || 0)).toLocaleString('es-CO'); }
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function verTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function buildOptionsOpcionesEquipo(soloVehiculos = false) {
+  let html = '<option value="">-- Seleccione --</option>';
+  if (!soloVehiculos && catalogos.maquinas.length > 0) {
+    html += '<optgroup label="Maquinaria Amarilla">';
+    catalogos.maquinas.forEach(m => {
+      html += `<option value="M:${esc(m.nombre)}" data-horo="${m.horometro_actual || 0}">${esc(m.nombre)}</option>`;
+    });
+    html += '</optgroup>';
+  }
+  html += '<optgroup label="Flota / Volquetas / Vehículos">';
+  catalogos.equipos.forEach(e => {
+    const label = `${e.tipo} ${e.placa || ''} ${e.modelo || ''}`.trim();
+    html += `<option value="E:${e.id}" data-horo="${e.horometro_actual || 0}">${esc(label)}</option>`;
+  });
+  html += '</optgroup>';
+  return html;
+}
+
+window.abrirModalOperario = function() {
+  let modal = document.getElementById('modal-nuevo-operario');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'modal-nuevo-operario';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+    modal.innerHTML =
+      '<div style="background:#fff;border-radius:10px;max-width:440px;width:100%;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,0.25);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">' +
+          '<h3 style="margin:0;">Nuevo Operario / Empleado</h3>' +
+          '<button type="button" onclick="cerrarModalOperario()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#64748b;">&times;</button>' +
+        '</div>' +
+        '<div style="display:grid;gap:10px;">' +
+          '<div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Nombres *</label><input id="op-nombres" placeholder="Ej: CARLOS ANDRÉS" style="width:100%;padding:8px;box-sizing:border-box;" /></div>' +
+          '<div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Apellidos *</label><input id="op-apellidos" placeholder="Ej: PÉREZ GÓMEZ" style="width:100%;padding:8px;box-sizing:border-box;" /></div>' +
+          '<div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Cédula</label><input id="op-cedula" placeholder="Opcional (si se deja vacío crea código TEMP)" style="width:100%;padding:8px;box-sizing:border-box;" /></div>' +
+          '<div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Cargo</label><input id="op-cargo" value="Operario" placeholder="Ej: Operario / Responsable Camión Tina" style="width:100%;padding:8px;box-sizing:border-box;" /></div>' +
+          '<div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Teléfono</label><input id="op-telefono" placeholder="Opcional" style="width:100%;padding:8px;box-sizing:border-box;" /></div>' +
+        '</div>' +
+        '<div id="op-msg" style="color:#dc2626;font-size:13px;margin-top:8px;min-height:18px;"></div>' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">' +
+          '<button type="button" class="btn-dark btn-sm" onclick="cerrarModalOperario()">Cancelar</button>' +
+          '<button type="button" id="btn-guardar-op" class="btn-success btn-sm" onclick="guardarNuevoOperario()">Guardar Operario</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+  }
+  document.getElementById('op-nombres').value = '';
+  document.getElementById('op-apellidos').value = '';
+  document.getElementById('op-cedula').value = '';
+  document.getElementById('op-cargo').value = 'Operario';
+  document.getElementById('op-telefono').value = '';
+  document.getElementById('op-msg').textContent = '';
+  modal.style.display = 'flex';
+  setTimeout(function() { document.getElementById('op-nombres').focus(); }, 50);
+};
+
+window.cerrarModalOperario = function() {
+  const modal = document.getElementById('modal-nuevo-operario');
+  if (modal) modal.style.display = 'none';
+};
+
+window.guardarNuevoOperario = async function() {
+  const nombres = (document.getElementById('op-nombres').value || '').trim().toUpperCase();
+  const apellidos = (document.getElementById('op-apellidos').value || '').trim().toUpperCase();
+  const cedulaRaw = (document.getElementById('op-cedula').value || '').trim();
+  const cargo = (document.getElementById('op-cargo').value || '').trim() || 'Operario';
+  const telefono = (document.getElementById('op-telefono').value || '').trim();
+  const msg = document.getElementById('op-msg');
+  const btn = document.getElementById('btn-guardar-op');
+
+  if (!nombres || !apellidos) {
+    msg.textContent = 'Ingresa nombres y apellidos del operario.';
+    return;
+  }
+
+  const cedula = cedulaRaw || ('TEMP-' + Date.now().toString().slice(-6));
+  msg.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
+
+  try {
+    const res = await fetch(API + '/empleados', {
+      method: 'POST',
+      headers: Object.assign({}, headers(), { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ nombres: nombres, apellidos: apellidos, cedula: cedula, cargo: cargo, telefono: telefono || null })
+    });
+    const data = await res.json().catch(function() { return {}; });
+    if (!res.ok) {
+      const errTxt = (data && data.error) ? data.error : 'No se pudo guardar el operario';
+      msg.textContent = /unique|duplicat/i.test(errTxt) ? 'Ya existe un empleado con esa cédula.' : errTxt;
+      return;
+    }
+    cerrarModalOperario();
+    await cargarCatalogos();
+    const nomCompleto = (nombres + ' ' + apellidos).trim();
+    const vacios = Array.from(document.querySelectorAll('select.desp-op')).filter(function(s) { return !s.value; });
+    if (vacios.length) {
+      const ultimo = vacios[vacios.length - 1];
+      if (Array.from(ultimo.options).some(function(o) { return o.value === nomCompleto; })) {
+        ultimo.value = nomCompleto;
+      }
+    }
+  } catch (e) {
+    msg.textContent = 'Error de conexión al guardar: ' + (e.message || e);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Guardar Operario';
+  }
+};
+
+function buildOptionsEmpleados(incluirVacio) {
+  const lista = (window.empleadosLista || []).filter(e => {
+    const nom = ((e.nombre_completo || '') || ((e.nombres || '') + ' ' + (e.apellidos || ''))).trim().toUpperCase();
+    return nom && !nom.includes('LUIS VALENCIA') && !(Number(e.id) === 1 && nom === 'ADMIN SISTEMA');
+  });
+  let html = incluirVacio ? '<option value="">-- Seleccione operario --</option>' : '';
+  if (!incluirVacio && lista.length === 0) {
+    html = '<option value="">-- Sin empleados registrados --</option>';
+  }
+  const vistos = new Set();
+  lista.forEach(e => {
+    const nom = ((e.nombre_completo || '') || ((e.nombres || '') + ' ' + (e.apellidos || ''))).trim().toUpperCase();
+    if (!nom || vistos.has(nom)) return;
+    vistos.add(nom);
+    const label = e.cargo ? (nom + ' — ' + e.cargo) : nom;
+    html += `<option value="${esc(nom)}">${esc(label)}</option>`;
+  });
+  return html;
+}
+
+async function cargarCatalogos() {
+  catalogos = await apiFetch('/combustible/catalogos');
+  // Selectores de volquetas/vehículos
+  const vEq = document.getElementById('v-equipo');
+  vEq.innerHTML = '<option value="">-- Seleccione vehículo --</option>' +
+    catalogos.equipos.map(e => `<option value="${e.id}">${esc(e.tipo)} ${esc(e.placa || '')} (${esc(e.modelo || '')})</option>`).join('');
+
+  document.getElementById('v-tipo').innerHTML =
+    catalogos.tipos.map(t => `<option value="${t.id}">${esc(t.nombre)}</option>`).join('');
+
+  document.getElementById('v-cc').innerHTML = '<option value="">-- Sin centro costo --</option>' +
+    catalogos.centros_costo.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('');
+
+  document.getElementById('s-equipo').innerHTML = buildOptionsOpcionesEquipo(false);
+
+  // Actualizar selectores de filas en tabla de despachos
+  document.querySelectorAll('.desp-eq').forEach(sel => {
+    const val = sel.value;
+    sel.innerHTML = buildOptionsOpcionesEquipo(false);
+    if (val) sel.value = val;
+  });
+
+  // Cargar empleados desde BD para Responsable y Operario
+  try {
+    const resEmp = await apiFetch('/empleados');
+    const arrEmp = Array.isArray(resEmp) ? resEmp : (Array.isArray(resEmp?.empleados) ? resEmp.empleados : (Array.isArray(resEmp?.data) ? resEmp.data : []));
+    window.empleadosLista = arrEmp;
+  } catch (errEmp) {
+    console.warn('No se pudo cargar /empleados:', errEmp);
+    window.empleadosLista = window.empleadosLista || [];
+  }
+
+  const cResp = document.getElementById('c-responsable');
+  if (cResp) {
+    const prevResp = cResp.value;
+    cResp.innerHTML = buildOptionsEmpleados(false);
+    if (prevResp && [...cResp.options].some(o => o.value === prevResp)) cResp.value = prevResp;
+  }
+
+  const sOp = document.getElementById('s-operario');
+  if (sOp && sOp.tagName === 'SELECT') {
+    const prevSOp = sOp.value;
+    sOp.innerHTML = buildOptionsEmpleados(true);
+    if (prevSOp && [...sOp.options].some(o => o.value === prevSOp)) sOp.value = prevSOp;
+  }
+
+  document.querySelectorAll('select.desp-op').forEach(sel => {
+    const val = sel.value;
+    sel.innerHTML = buildOptionsEmpleados(true);
+    if (val && [...sel.options].some(o => o.value === val)) sel.value = val;
+  });
+}
+
+function agregarFilaDespacho() {
+  const tbody = document.getElementById('tbody-despachos-form');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><select class="desp-eq" style="min-width:210px;" onchange="onSelectMaqDespacho(this)">${buildOptionsOpcionesEquipo(false)}</select></td>
+    <td><select class="desp-op" style="min-width:160px;">${buildOptionsEmpleados(true)}</select></td>
+    <td><input class="desp-rec" placeholder="# Recibo" style="width:95px;" /></td>
+    <td><input type="number" step="0.01" class="desp-lit" style="width:90px;" oninput="recalcularCuadre()" /></td>
+    <td><input class="desp-gal" readonly style="width:90px;" value="0.000" /></td>
+    <td><input type="number" step="0.01" class="desp-hini" style="width:90px;" /></td>
+    <td><input type="number" step="0.01" class="desp-hfin" style="width:90px;" /></td>
+    <td><input class="desp-nov" placeholder="Opcional" style="min-width:120px;" /></td>
+    <td><button type="button" class="btn-danger btn-sm" onclick="this.closest('tr').remove(); recalcularCuadre();">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function onSelectMaqDespacho(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  const horo = opt ? opt.getAttribute('data-horo') : '';
+  const row = sel.closest('tr');
+  if (horo && Number(horo) > 0 && !row.querySelector('.desp-hini').value) {
+    row.querySelector('.desp-hini').value = horo;
+  }
+}
+
+function recalcularCuadre() {
+  const dIni = Number(document.getElementById('c-ini').value || 0);
+  const dFin = Number(document.getElementById('c-fin').value || 0);
+  const totL = Math.max(0, dFin - dIni);
+  const totG = totL / FACTOR;
+
+  let recL = 0, recG = 0;
+  document.querySelectorAll('#tbody-despachos-form tr').forEach(tr => {
+    const l = Number(tr.querySelector('.desp-lit').value || 0);
+    const g = l / FACTOR;
+    tr.querySelector('.desp-gal').value = g.toFixed(3);
+    recL += l;
+    recG += g;
+  });
+
+  const dif = totG - recG;
+  document.getElementById('calc-litros').textContent = `${totL.toFixed(2)} L`;
+  document.getElementById('calc-galones').textContent = `${totG.toFixed(3)} gal`;
+  document.getElementById('calc-rec-litros').textContent = `${recL.toFixed(2)} L`;
+  document.getElementById('calc-rec-gal').textContent = `${recG.toFixed(3)} gal`;
+  const difEl = document.getElementById('calc-dif');
+  difEl.textContent = `${dif.toFixed(3)} gal`;
+  difEl.style.color = Math.abs(dif) > 0.5 ? '#dc2626' : '#15803d';
+}
+
+async function guardarCuadre() {
+  const despachos = [];
+  document.querySelectorAll('#tbody-despachos-form tr').forEach(tr => {
+    const rawEq = tr.querySelector('.desp-eq').value;
+    if (!rawEq) return;
+    const opt = tr.querySelector('.desp-eq').selectedOptions[0];
+    const equipo_id = rawEq.startsWith('E:') ? Number(rawEq.slice(2)) : null;
+    const equipo_nombre = rawEq.startsWith('M:') ? rawEq.slice(2) : opt.textContent;
+    despachos.push({
+      equipo_id,
+      equipo_nombre,
+      operario: tr.querySelector('.desp-op').value,
+      recibo_numero: tr.querySelector('.desp-rec').value,
+      litros: Number(tr.querySelector('.desp-lit').value || 0),
+      horometro_inicial: tr.querySelector('.desp-hini').value || null,
+      horometro_final: tr.querySelector('.desp-hfin').value || null,
+      novedades: tr.querySelector('.desp-nov').value || null
+    });
+  });
+
+  try {
+    await apiFetch('/combustible/cuadres', {
+      method: 'POST',
+      body: JSON.stringify({
+        fecha: document.getElementById('c-fecha').value,
+        responsable: document.getElementById('c-responsable').value,
+        dato_inicial: document.getElementById('c-ini').value,
+        dato_final: document.getElementById('c-fin').value,
+        despachos
+      })
+    });
+    alert('Cuadre diario guardado y descontado del saldo del bidón.');
+    document.getElementById('tbody-despachos-form').innerHTML = '';
+    agregarFilaDespacho();
+    await cargarTodo();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function cargarCuadres() {
+  const mes = document.getElementById('filtro-mes').value;
+  const cuadres = await apiFetch(`/combustible/cuadres?mes=${encodeURIComponent(mes)}`);
+  const cont = document.getElementById('lista-cuadres');
+  if (!cuadres || cuadres.length === 0) {
+    cont.innerHTML = '<p style="color:#64748b;">No hay cuadres diarios registrados para este mes.</p>';
+    return;
+  }
+  cont.innerHTML = cuadres.map(c => {
+    const dif = Number(c.diferencia_galones || 0);
+    const badgeDif = Math.abs(dif) > 0.5 ? 'bg-err' : 'bg-ok';
+    return `
+      <div class="sub-card">
+        <div class="toolbar" style="margin-bottom:8px;">
+          <div>
+            <strong>${fmtFecha(c.fecha)}</strong> · ${esc(c.responsable)} ·
+            Contador: <b>${fmtNum(c.dato_inicial, 0)} → ${fmtNum(c.dato_final, 0)}</b>
+            (<b>${fmtNum(c.total_litros, 2)} L</b> = <b>${fmtNum(c.total_galones, 3)} gal</b>)
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge ${badgeDif}">Dif: ${fmtNum(dif, 3)} gal</span>
+            <button class="btn-danger btn-sm" onclick="eliminarCuadre(${c.id})">Eliminar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Máquina</th><th>Operario</th><th>Recibo #</th><th>Litros</th><th>Galones</th><th>Horómetro</th><th>Novedades</th></tr></thead>
+            <tbody>
+              ${c.despachos.map(d => `
+                <tr>
+                  <td>${esc(d.equipo_nombre)}</td>
+                  <td>${esc(d.operario || '-')}</td>
+                  <td>#${esc(d.recibo_numero)}</td>
+                  <td>${fmtNum(d.litros, 2)} L</td>
+                  <td>${fmtNum(d.galones, 3)} gal</td>
+                  <td>${d.horometro_inicial || '-'} → ${d.horometro_final || '-'}</td>
+                  <td>${esc(d.novedades || '-')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function eliminarCuadre(id) {
+  if (!confirm('¿Eliminar este cuadre y revertir su salida del Kardex?')) return;
+  try { await apiFetch(`/combustible/cuadres/${id}`, { method: 'DELETE' }); await cargarTodo(); }
+  catch (e) { alert(e.message); }
+}
+
+function calcTotalVolq() {
+  const g = Number(document.getElementById('v-galones').value || 0);
+  const v = Number(document.getElementById('v-valor-gal').value || 0);
+  document.getElementById('v-total').value = fmtMoney(g * v);
+}
+
+async function guardarVolqueta() {
+  try {
+    await apiFetch('/combustible', {
+      method: 'POST',
+      body: JSON.stringify({
+        equipo_id: Number(document.getElementById('v-equipo').value),
+        fecha: document.getElementById('v-fecha').value,
+        conductor: document.getElementById('v-conductor').value,
+        eds_nombre: document.getElementById('v-eds').value,
+        recibo_numero: document.getElementById('v-recibo').value,
+        tipo_combustible_id: Number(document.getElementById('v-tipo').value),
+        galones: Number(document.getElementById('v-galones').value),
+        valor_galon: Number(document.getElementById('v-valor-gal').value),
+        kilometraje_inicial: document.getElementById('v-km-ini').value || null,
+        kilometraje: document.getElementById('v-km-fin').value || null,
+        centro_costo_id: document.getElementById('v-cc').value || null,
+        tanque_lleno: document.getElementById('v-lleno').checked
+      })
+    });
+    alert('Tanqueo de vehículo/volqueta registrado.');
+    document.getElementById('v-recibo').value = '';
+    document.getElementById('v-galones').value = '';
+    document.getElementById('v-total').value = '';
+    await cargarTodo();
+  } catch (e) { alert(e.message); }
+}
+
+async function cargarVolquetas() {
+  const mes = document.getElementById('filtro-mes').value;
+  const rows = await apiFetch(`/combustible/registros?mes=${encodeURIComponent(mes)}`);
+  const tb = document.getElementById('tbody-volquetas');
+  tb.innerHTML = rows.length ? rows.map(r => `
+    <tr>
+      <td>${fmtFecha(r.fecha)}</td>
+      <td><b>${esc(r.equipo_tipo)} ${esc(r.placa || '')}</b></td>
+      <td>${esc(r.conductor || '-')}</td>
+      <td>${esc(r.eds_nombre || '-')}</td>
+      <td>${esc(r.recibo_numero || '-')}</td>
+      <td>${esc(r.tipo_combustible_nombre || '-')}</td>
+      <td>${fmtNum(r.galones, 3)}</td>
+      <td>${fmtMoney(r.valor_galon)}</td>
+      <td><b>${fmtMoney(r.valor_total)}</b></td>
+      <td>${r.kilometraje_inicial || '-'} → ${r.kilometraje || '-'}</td>
+      <td><button class="btn-danger btn-sm" onclick="eliminarVolqueta(${r.id})">✕</button></td>
+    </tr>
+  `).join('') : '<tr><td colspan="11" style="text-align:center;">Sin registros este mes</td></tr>';
+}
+
+async function eliminarVolqueta(id) {
+  if (!confirm('¿Eliminar este registro?')) return;
+  try { await apiFetch(`/combustible/${id}`, { method: 'DELETE' }); await cargarTodo(); }
+  catch (e) { alert(e.message); }
+}
+
+function calcTotalKardex() {
+  const g = Number(document.getElementById('k-gal').value || 0);
+  const p = Number(document.getElementById('k-precio').value || 0);
+  document.getElementById('k-valor').value = fmtMoney(g * p);
+}
+
+async function guardarMovimientoBidon() {
+  try {
+    await apiFetch('/combustible/kardex-bidon', {
+      method: 'POST',
+      body: JSON.stringify({
+        fecha: document.getElementById('k-fecha').value,
+        tipo_movimiento: document.getElementById('k-tipo').value,
+        responsable: document.getElementById('k-resp').value,
+        eds_o_destino: document.getElementById('k-eds').value,
+        placa_registrada: document.getElementById('k-placa').value,
+        recibo_consecutivo: document.getElementById('k-recibo').value,
+        galones: Number(document.getElementById('k-gal').value),
+        precio_unitario: Number(document.getElementById('k-precio').value || 0)
+      })
+    });
+    alert('Movimiento registrado en Kardex del bidón.');
+    document.getElementById('k-recibo').value = '';
+    document.getElementById('k-gal').value = '';
+    document.getElementById('k-valor').value = '';
+    await cargarTodo();
+  } catch (e) { alert(e.message); }
+}
+
+async function cargarKardex() {
+  const mes = document.getElementById('filtro-mes').value;
+  const data = await apiFetch(`/combustible/kardex-bidon?mes=${encodeURIComponent(mes)}`);
+  const tb = document.getElementById('tbody-kardex');
+  tb.innerHTML = data.movimientos.length ? data.movimientos.map(m => {
+    const neg = Number(m.galones_restantes_tanque) < 0;
+    return `
+      <tr>
+        <td>${fmtNum(m.galones_restantes_anterior, 3)}</td>
+        <td>${fmtFecha(m.fecha)}</td>
+        <td>${esc(m.responsable || '-')}</td>
+        <td>${esc(m.eds_o_destino || '-')}</td>
+        <td>${esc(m.recibo_consecutivo || '-')}</td>
+        <td style="color:#15803d; font-weight:700;">${Number(m.galones_ingreso) > 0 ? '+' + fmtNum(m.galones_ingreso, 3) : '-'}</td>
+        <td style="color:#b45309; font-weight:700;">${Number(m.galones_salida) > 0 ? '-' + fmtNum(m.galones_salida, 3) : '-'}</td>
+        <td><span class="badge ${neg ? 'bg-err' : 'bg-ok'}">${fmtNum(m.galones_restantes_tanque, 3)} gal</span></td>
+        <td>${Number(m.valor_total) > 0 ? fmtMoney(m.valor_total) : '-'}</td>
+        <td>${m.cuadre_id ? '<small>Auto GO-FOR-005</small>' : `<button class="btn-danger btn-sm" onclick="eliminarKardex(${m.id})">✕</button>`}</td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="10" style="text-align:center;">Sin movimientos este mes</td></tr>';
+}
+
+async function eliminarKardex(id) {
+  if (!confirm('¿Eliminar este movimiento?')) return;
+  try { await apiFetch(`/combustible/kardex-bidon/${id}`, { method: 'DELETE' }); await cargarTodo(); }
+  catch (e) { alert(e.message); }
+}
+
+async function guardarSolicitud() {
+  const sel = document.getElementById('s-equipo');
+  const raw = sel.value;
+  if (!raw) return alert('Selecciona el equipo');
+  const opt = sel.selectedOptions[0];
+  try {
+    await apiFetch('/combustible/solicitudes', {
+      method: 'POST',
+      body: JSON.stringify({
+        fecha_solicitud: document.getElementById('s-fecha').value,
+        operario: document.getElementById('s-operario').value,
+        equipo_id: raw.startsWith('E:') ? Number(raw.slice(2)) : null,
+        equipo_nombre: raw.startsWith('M:') ? raw.slice(2) : opt.textContent,
+        sitio_abastecimiento: document.getElementById('s-sitio').value,
+        observaciones: document.getElementById('s-obs').value
+      })
+    });
+    document.getElementById('s-operario').value = '';
+    document.getElementById('s-obs').value = '';
+    await cargarTodo();
+  } catch (e) { alert(e.message); }
+}
+
+async function cargarSolicitudes() {
+  const rows = await apiFetch('/combustible/solicitudes');
+  const tb = document.getElementById('tbody-solicitudes');
+  tb.innerHTML = rows.length ? rows.map(s => {
+    const bCls = s.estado === 'ABASTECIDO' ? 'bg-ok' : (s.estado === 'NO_ABASTECIDO' ? 'bg-err' : 'bg-warn');
+    return `
+      <tr>
+        <td>${fmtFecha(s.fecha_solicitud)}</td>
+        <td>${esc(s.operario)}</td>
+        <td><b>${esc(s.equipo_nombre)}</b></td>
+        <td>${esc(s.sitio_abastecimiento || '-')}</td>
+        <td><span class="badge ${bCls}">${esc(s.estado)}</span></td>
+        <td>${fmtFecha(s.fecha_entrega)}</td>
+        <td>${esc(s.recibo_talonario || '-')}</td>
+        <td>${s.litros_suministrados ? `${fmtNum(s.litros_suministrados, 2)} L (${fmtNum(s.galones_equivalentes, 3)} gal)` : '-'}</td>
+        <td>
+          ${s.estado === 'PENDIENTE' ? `<button class="btn-success btn-sm" onclick="abrirEntregaSol(${s.id})">Abastecer</button>` : ''}
+          <button class="btn-danger btn-sm" onclick="eliminarSolicitud(${s.id})">✕</button>
+        </td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="9" style="text-align:center;">Sin solicitudes registradas</td></tr>';
+}
+
+function abrirEntregaSol(id) {
+  document.getElementById('se-id').value = id;
+  document.getElementById('se-fecha').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('se-recibo').value = '';
+  document.getElementById('se-litros').value = '';
+  document.getElementById('se-gal').value = '';
+  document.getElementById('modal-sol-entrega').classList.add('open');
+}
+
+async function confirmarEntregaSolicitud() {
+  const id = document.getElementById('se-id').value;
+  try {
+    await apiFetch(`/combustible/solicitudes/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        abastecido: true,
+        fecha_entrega: document.getElementById('se-fecha').value,
+        recibo_talonario: document.getElementById('se-recibo').value,
+        litros_suministrados: document.getElementById('se-litros').value,
+        responsable_abastecimiento: document.getElementById('se-resp').value
+      })
+    });
+    document.getElementById('modal-sol-entrega').classList.remove('open');
+    await cargarTodo();
+  } catch (e) { alert(e.message); }
+}
+
+async function eliminarSolicitud(id) {
+  if (!confirm('¿Eliminar esta solicitud?')) return;
+  try { await apiFetch(`/combustible/solicitudes/${id}`, { method: 'DELETE' }); await cargarTodo(); }
+  catch (e) { alert(e.message); }
+}
+
+async function guardarTalonario() {
+  try {
+    await apiFetch('/combustible/talonarios', {
+      method: 'POST',
+      body: JSON.stringify({
+        consecutivo_inicial: Number(document.getElementById('t-ini').value),
+        consecutivo_final: Number(document.getElementById('t-fin').value),
+        operario_responsable: document.getElementById('t-resp').value,
+        fecha_entrega: document.getElementById('t-fecha').value,
+        observacion: document.getElementById('t-obs').value
+      })
+    });
+    document.getElementById('t-ini').value = '';
+    document.getElementById('t-fin').value = '';
+    document.getElementById('t-obs').value = '';
+    await cargarTodo();
+  } catch (e) { alert(e.message); }
+}
+
+async function cargarTalonarios() {
+  const rows = await apiFetch('/combustible/talonarios');
+  const tb = document.getElementById('tbody-talonarios');
+  tb.innerHTML = rows.length ? rows.map(t => {
+    const totalRango = (t.consecutivo_final - t.consecutivo_inicial) + 1;
+    const bCls = t.estado === 'ACTIVO' ? 'bg-ok' : 'bg-info';
+    return `
+      <tr>
+        <td><b>${t.consecutivo_inicial}</b></td>
+        <td><b>${t.consecutivo_final}</b></td>
+        <td>${esc(t.operario_responsable)}</td>
+        <td>${fmtFecha(t.fecha_entrega)}</td>
+        <td>${t.recibos_usados} / ${totalRango}</td>
+        <td><span class="badge ${bCls}">${esc(t.estado)}</span></td>
+        <td>${esc(t.observacion || '-')}</td>
+        <td>
+          ${t.estado === 'ACTIVO' ? `<button class="btn-warning btn-sm" onclick="cerrarTalonario(${t.id})">Cerrar</button>` : ''}
+          <button class="btn-danger btn-sm" onclick="eliminarTalonario(${t.id})">✕</button>
+        </td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="8" style="text-align:center;">Sin talonarios registrados</td></tr>';
+}
+
+async function cerrarTalonario(id) {
+  await apiFetch(`/combustible/talonarios/${id}`, { method: 'PATCH', body: JSON.stringify({ estado: 'AGOTADO' }) });
+  await cargarTodo();
+}
+
+async function eliminarTalonario(id) {
+  if (!confirm('¿Eliminar talonario?')) return;
+  try { await apiFetch(`/combustible/talonarios/${id}`, { method: 'DELETE' }); await cargarTodo(); }
+  catch (e) { alert(e.message); }
+}
+
+async function cargarConsumoMensual() {
+  const mes = document.getElementById('filtro-mes').value;
+  const eq = document.getElementById('filtro-consumo-eq').value;
+  const rows = await apiFetch(`/combustible/consumo-mensual?mes=${encodeURIComponent(mes)}&equipo=${encodeURIComponent(eq)}`);
+  const tb = document.getElementById('tbody-consumo');
+  tb.innerHTML = rows.length ? rows.map(r => `
+    <tr>
+      <td>${fmtFecha(r.fecha)}</td>
+      <td><span class="badge ${r.origen === 'MAQUINA_BIDON' ? 'bg-warn' : 'bg-info'}">${r.origen === 'MAQUINA_BIDON' ? 'Bidón' : 'EDS'}</span></td>
+      <td><b>${esc(r.equipo)}</b></td>
+      <td>${esc(r.conductor || '-')}</td>
+      <td>${r.medidor_inicial ?? '-'}</td>
+      <td>${r.medidor_final ?? '-'}</td>
+      <td>${r.trabajo_realizado !== null ? `${r.trabajo_realizado} ${r.unidad_trabajo}` : '-'}</td>
+      <td><b>${fmtNum(r.galones, 3)} gal</b></td>
+      <td>${r.rendimiento !== null ? `<b>${r.rendimiento} ${r.unidad_rendimiento}</b>` : '-'}</td>
+      <td>${esc(r.recibo_numero || '-')}</td>
+      <td>${esc(r.novedades || '-')}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="11" style="text-align:center;">Sin datos de consumo para este mes</td></tr>';
+}
+
+function abrirModalMaquina() { document.getElementById('modal-maquina').classList.add('open'); }
+function cerrarModalMaquina() { document.getElementById('modal-maquina').classList.remove('open'); }
+
+async function guardarMaquina() {
+  try {
+    await apiFetch('/combustible/maquinas', {
+      method: 'POST',
+      body: JSON.stringify({
+        nombre: document.getElementById('m-nombre').value,
+        horometro_actual: Number(document.getElementById('m-horo').value || 0)
+      })
+    });
+    document.getElementById('m-nombre').value = '';
+    cerrarModalMaquina();
+    await cargarCatalogos();
+  } catch (e) { alert(e.message); }
+}
+
+async function exportarExcel() {
+  const mes = document.getElementById('filtro-mes').value;
+  const token = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+  const res = await fetch(`${API}/combustible/reporte/excel?mes=${encodeURIComponent(mes)}`, {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  if (!res.ok) return alert('Error exportando Excel');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `control_combustible_${mes}.xlsx`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function cargarKPIs() {
+  const mes = document.getElementById('filtro-mes').value;
+  const k = await apiFetch(`/combustible/kpis?mes=${encodeURIComponent(mes)}`);
+  document.getElementById('kpi-saldo').textContent = `${fmtNum(k.saldo_bidon_gal, 3)} gal`;
+  document.getElementById('kpi-bidon').textContent = `${fmtNum(k.despachado_bidon_gal, 3)} gal`;
+  document.getElementById('kpi-eds').textContent = fmtMoney(k.compras_eds_valor);
+  document.getElementById('kpi-volquetas').textContent = `${fmtNum(k.volquetas_gal, 3)} gal`;
+  document.getElementById('kpi-solicitudes').textContent = k.solicitudes_pendientes;
+  if (k.ultimo_contador_litros > 0 && !document.getElementById('c-ini').value) {
+    document.getElementById('c-ini').value = k.ultimo_contador_litros;
+  }
+}
+
+async function cargarTodo() {
+  await Promise.all([
+    cargarKPIs(),
+    cargarCuadres(),
+    cargarVolquetas(),
+    cargarKardex(),
+    cargarSolicitudes(),
+    cargarTalonarios(),
+    cargarConsumoMensual()
+  ]);
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const hoy = new Date().toISOString().slice(0, 10);
+  document.getElementById('filtro-mes').value = hoy.slice(0, 7);
+  ['c-fecha', 'v-fecha', 'k-fecha', 's-fecha', 't-fecha'].forEach(id => document.getElementById(id).value = hoy);
+
+  await cargarCatalogos();
+  agregarFilaDespacho();
+  await cargarTodo();
+});
+</script>
+
+<script>
+(async function cargarResponsablesCombustible() {
+  const sel = document.getElementById("c-responsable");
+  if (!sel) return;
+  const prev = sel.value || "LUIS VALENCIA - SXJ 834";
+  try {
+    const resp = await fetch("/api/combustible/responsables");
+    if (!resp.ok) return;
+    const payload = await resp.json();
+    const lista = Array.isArray(payload.responsables) ? payload.responsables : (Array.isArray(payload.data) ? payload.data : []);
+    if (!lista.length) return;
+    sel.innerHTML = "";
+    for (const item of lista) {
+      const label = item.etiqueta_display || item.nombre_responsable;
+      if (!label) continue;
+      const opt = document.createElement("option");
+      opt.value = label;
+      opt.textContent = label;
+      if (item.id != null) opt.dataset.responsableId = String(item.id);
+      sel.appendChild(opt);
+    }
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  } catch (e) {
+    console.warn("No se pudo cargar /api/combustible/responsables:", e);
+  }
+})();
+</script>
+
+<script id="combustible-responsables-sync">
+(function() {
+  function estilizarBotones() {
+    document.querySelectorAll("button").forEach(btn => {
+      const txt = (btn.textContent || "").trim();
+      if (txt.includes("Nueva M") && !txt.includes("+ Agregar M")) {
+        btn.style.setProperty("background", "#1d4ed8", "important");
+        btn.style.setProperty("color", "#ffffff", "important");
+        btn.style.setProperty("border", "1px solid #1e40af", "important");
+        btn.style.setProperty("border-radius", "7px", "important");
+        btn.style.setProperty("padding", "6px 12px", "important");
+        btn.style.setProperty("font-size", "12px", "important");
+        btn.style.setProperty("font-weight", "600", "important");
+      }
+      if (txt.includes("Guardar Cuadre")) {
+        btn.style.setProperty("background", "#15803d", "important");
+        btn.style.setProperty("color", "#ffffff", "important");
+        btn.style.setProperty("border", "1px solid #166534", "important");
+        btn.style.setProperty("border-radius", "8px", "important");
+        btn.style.setProperty("padding", "10px 16px", "important");
+        btn.style.setProperty("font-size", "13px", "important");
+        btn.style.setProperty("font-weight", "700", "important");
+      }
+    });
+  }
+
+  function extraerEtiquetaEquipo(eq) {
+    if (!eq || typeof eq !== "object") return "";
+    const base = eq.etiqueta_display || eq.nombre || eq.equipo || eq.descripcion ||
+      [eq.tipo, eq.marca, eq.modelo].filter(Boolean).join(" ").trim();
+    const placa = (eq.placa || eq.codigo_centro || eq.numero_serie || "").trim();
+    if (!base && !placa) return "";
+    if (placa && !String(base).toUpperCase().includes(placa.toUpperCase())) {
+      return `${String(base).trim()} - ${placa}`;
+    }
+    return String(base || placa).trim();
+  }
+
+  async function syncResponsables(retry = 0) {
+    estilizarBotones();
+    const sel = document.getElementById("c-responsable");
+    if (!sel) {
+      if (retry < 35) setTimeout(() => syncResponsables(retry + 1), 300);
+      return;
+    }
+    const token = localStorage.getItem("token") || localStorage.getItem("authToken") || "";
+    if (!token && retry < 20) {
+      setTimeout(() => syncResponsables(retry + 1), 300);
+      return;
+    }
+    const headers = token ? { "Authorization": `Bearer ${token}` } : {};
+    const opciones = [];
+    const vistos = new Set();
+
+    const agregarOpcion = (label, meta = {}) => {
+      const clean = String(label || "").trim();
+      if (!clean) return;
+      const key = clean.toUpperCase();
+      if (vistos.has(key)) return;
+      vistos.add(key);
+      opciones.push({ label: clean, ...meta });
+    };
+
+    try {
+      const rResp = await fetch("/api/combustible/responsables", { headers });
+      if (rResp.ok) {
+        const dResp = await rResp.json();
+        const listaResp = Array.isArray(dResp.responsables) ? dResp.responsables : (Array.isArray(dResp.data) ? dResp.data : []);
+        for (const it of listaResp) {
+          agregarOpcion(it.etiqueta_display || it.nombre_responsable || "", { responsableId: it.id });
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const rCat = await fetch("/api/combustible/catalogos", { headers });
+      if (rCat.ok) {
+        const dCat = await rCat.json();
+        const candidatos = [
+          ...(Array.isArray(dCat.equipos) ? dCat.equipos : []),
+          ...(Array.isArray(dCat.maquinaria) ? dCat.maquinaria : []),
+          ...(Array.isArray(dCat.data?.equipos) ? dCat.data.equipos : [])
+        ];
+        for (const eq of candidatos) {
+          agregarOpcion(extraerEtiquetaEquipo(eq), { equipoId: eq.id });
+        }
+      }
+    } catch (_) {}
+
+    if (!opciones.length) {
+      if (retry < 10) setTimeout(() => syncResponsables(retry + 1), 500);
+      return;
+    }
+
+    const prevVal = sel.value;
+    sel.innerHTML = "";
+    for (const op of opciones) {
+      const el = document.createElement("option");
+      el.value = op.label;
+      el.textContent = op.label;
+      if (op.responsableId != null) el.dataset.responsableId = String(op.responsableId);
+      if (op.equipoId != null) el.dataset.equipoId = String(op.equipoId);
+      sel.appendChild(el);
+    }
+    if (prevVal && [...sel.options].some(o => o.value === prevVal)) {
+      sel.value = prevVal;
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => syncResponsables(0));
+  } else {
+    syncResponsables(0);
+  }
+  new MutationObserver(() => {
+    estilizarBotones();
+    const sel = document.getElementById("c-responsable");
+    if (sel && sel.options.length <= 1) syncResponsables(0);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<script id="combustible-row-delete">
+(function() {
+  function asegurarBotonesEliminar() {
+    const tbody = document.getElementById("tbody-despachos-form");
+    if (!tbody) return;
+    const rows = [...tbody.querySelectorAll("tr")];
+    rows.forEach((tr) => {
+      let cell = tr.querySelector("td:last-child");
+      if (!cell) {
+        cell = document.createElement("td");
+        tr.appendChild(cell);
+      }
+      if (!cell.querySelector(".btn-eliminar-fila-despacho")) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-eliminar-fila-despacho";
+        btn.title = "Eliminar máquina de la jornada";
+        btn.textContent = "✕";
+        btn.style.cssText = "background:#dc2626;color:#ffffff;border:none;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.2;";
+        btn.addEventListener("click", () => {
+          const allRows = [...tbody.querySelectorAll("tr")];
+          if (allRows.length <= 1) {
+            tr.querySelectorAll("input, select").forEach((el) => {
+              if (el.tagName === "SELECT") el.selectedIndex = 0;
+              else el.value = "";
+            });
+          } else {
+            tr.remove();
+          }
+          if (typeof window.recalcularCuadre === "function") {
+            window.recalcularCuadre();
+          } else {
+            const ini = document.getElementById("c-ini");
+            if (ini) ini.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        });
+        cell.innerHTML = "";
+        cell.appendChild(btn);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", asegurarBotonesEliminar);
+  } else {
+    asegurarBotonesEliminar();
+  }
+  new MutationObserver(asegurarBotonesEliminar).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
+</body>
+</html>
