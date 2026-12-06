@@ -29,3 +29,8 @@ Thumbs.db
 # Carpetas de respaldo locales
 *_bak_*
 *_backup_*
+
+# Temporales sueltos
+*.bak.*
+nohup.out
+*_temp.txt
