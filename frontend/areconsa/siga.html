@@ -811,7 +811,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   window.isoNativeLoadRisks = async function() {
     try {
-      const rows = await isoReq("/iso/riesgos");
+      const rows = await isoReq("/iso/riesgos-oportunidades");
       const list = Array.isArray(rows) ? rows : (rows.rows || rows.data || []);
       document.getElementById("isoRisksBody").innerHTML = list.length ? list.map(r =>
         `<tr><td>${r.codigo || ""}</td><td>${r.proceso || ""}</td><td>${r.tipo || ""}</td><td>${r.factor_climatico ? "Sí" : "No"}</td><td>${r.nivel_riesgo || ""}</td><td>${r.estado || ""}</td></tr>`
