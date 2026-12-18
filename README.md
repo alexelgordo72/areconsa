@@ -171,3 +171,53 @@ flowchart LR
 
 **Alexander Mosquera Fajardo** (@alexelgordo72)  
 *Ingeniería de Datos e IA · Desarrollo de Software · Consultoría en Sistemas de Información*
+
+---
+
+## 4. Modulo Nativo: Auditoria ISO 9001:2026 en SIGA (feat/siga-iso9001)
+
+Integracion nativa en `frontend/areconsa/siga.html` conectada a `https://api.areconsa.com.co/api/iso/` con JWT (`localStorage.token`).
+
+### Estructura de archivos
+
+```text
+areconsa-system-dev/
+├── README.md
+├── backend/
+│   ├── server.js · server_siga_dev.js
+│   ├── routes/{documentos,extintores,gestionHumana,iso,permisosApp,sig}.js
+│   └── utils/isoAuditContext.js
+├── frontend/
+│   ├── login.html · siga.html
+│   └── areconsa/{siga.html,dashboard.html,login.html}
+└── respaldos/
+```
+
+### Arquitectura del modulo ISO 9001:2026
+
+```mermaid
+flowchart TD
+    subgraph UI["Portal SIGA (siga.html)"]
+        NAV["switchModule('iso9001')"]
+        SEC["#iso9001NativeSection"]
+        TABS["Bitacora · 7.5 · 6.1 · 10.2"]
+    end
+    subgraph API["Backend (:8083)"]
+        ISO["backend/routes/iso.js"]
+        CTX["utils/isoAuditContext.js"]
+    end
+    DB[("PostgreSQL areconsadb_dev")]
+    NAV --> SEC --> TABS
+    TABS -->|"Bearer JWT"| ISO
+    ISO --> CTX --> DB
+```
+
+### Cumplimiento frente a capitulos ISO 9001:2026
+
+| Capitulo | Alcance en SIGA | Estado |
+| :--- | :--- | :--- |
+| 4. Contexto | Mapa de 8 procesos y caracterizacion | Operativo |
+| 6.1 Riesgos | Pestana Riesgos (6.1) -> /api/iso/riesgos | Pendiente 404 |
+| 7.5 Docs | TRD, Documentos SIG y pestana 7.5 | Operativo |
+| 9.2 Auditoria | Bitacora filtrable (/api/iso/audit-log) | Operativo |
+| 10.2 NC | Pestana No Conformidades (10.2) | Operativo |

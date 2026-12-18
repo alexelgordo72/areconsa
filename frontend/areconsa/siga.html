@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGA - Sistema Integrado de Gestión | Areconsa S.A.S.</title>
+  <style>
+    :root { --navy-dark:#0f294a; --navy-main:#183d6e; --blue-accent:#1d63b8; --amber-gold:#d97706; --amber-light:#fef3c7; --bg-page:#eef2f6; --text-main:#1e293b; --text-muted:#64748b; --header-table:#6b7c93; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; }
+    body { background:var(--bg-page); color:var(--text-main); font-size:13px; }
+    .topbar { background:linear-gradient(180deg,#fff 0%,#e6edf5 100%); border-bottom:3px solid var(--navy-main); padding:8px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .brand-group { display:flex; align-items:center; gap:16px; }
+    .company-badge { display:flex; align-items:center; gap:10px; padding-right:16px; border-right:2px solid #cbd5e1; }
+    .company-name { font-weight:800; font-size:16px; color:var(--navy-dark); line-height:1.1; }
+    .company-sub { font-size:11px; color:var(--amber-gold); font-weight:700; text-transform:uppercase; }
+    .siga-acronym { font-size:28px; font-weight:900; color:var(--navy-dark); letter-spacing:2px; line-height:1; }
+    .siga-acronym span { color:var(--amber-gold); }
+    .siga-desc { font-size:11px; color:var(--text-muted); font-weight:600; }
+    .user-panel { text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+    .user-name { color:var(--amber-gold); font-weight:700; font-size:13px; }
+    .user-role { color:var(--navy-main); font-size:11px; font-weight:600; }
+    .quick-icons { display:flex; gap:6px; align-items:center; }
+    .q-btn { height:26px; padding:0 9px; border-radius:13px; border:1px solid #94a3b8; background:linear-gradient(180deg,#f8fafc,#cbd5e1); color:var(--navy-dark); font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:11px; }
+    .q-btn:hover { background:var(--navy-main); color:#fff; }
+    .app-container { display:flex; min-height:calc(100vh - 74px); }
+    .sidebar { width:235px; background:#dce4ee; border-right:1px solid #b8c4d4; padding:10px 8px; display:flex; flex-direction:column; justify-content:space-between; flex-shrink:0; gap:10px; }
+    .menu-box { background:#fff; border:1px solid #94a3b8; border-radius:4px; overflow:hidden; margin-bottom:8px; }
+    .menu-header { background:linear-gradient(180deg,#4b6584 0%,#2c3e50 100%); color:#fff; font-weight:700; text-align:center; padding:6px 10px; font-size:11.5px; letter-spacing:0.3px; }
+    .menu-header.ops { background:linear-gradient(180deg,#183d6e 0%,#0f294a 100%); border-bottom:2px solid var(--amber-gold); }
+    .menu-item { display:block; width:100%; text-align:left; padding:6px 10px; border:none; border-bottom:1px solid #e2e8f0; background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%); color:#1e293b; font-size:12px; font-weight:600; cursor:pointer; }
+    .menu-item:hover { background:#dbeafe; color:var(--navy-dark); }
+    .menu-item.active { background:linear-gradient(180deg,#1d63b8 0%,#154685 100%); color:#fff; }
+    .sidebar-footer-card { background:#fff; border:1px solid #b8c4d4; border-radius:6px; padding:10px; text-align:center; }
+    .iso-pill { display:inline-block; background:var(--amber-light); color:#92400e; border:1px solid #f59e0b; border-radius:12px; padding:2px 10px; font-size:10.5px; font-weight:700; margin-bottom:4px; }
+    .workspace { flex:1; display:flex; flex-direction:column; background:#f8fafc; overflow-x:auto; }
+    .sub-bar { background:linear-gradient(90deg,#64748b 0%,#94a3b8 100%); color:#fff; padding:5px 16px; font-size:11px; font-weight:600; display:flex; justify-content:space-between; }
+    .breadcrumb-bar { background:#e2e8f0; padding:7px 16px; border-bottom:1px solid #cbd5e1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .breadcrumb { font-size:12px; font-weight:700; color:var(--amber-gold); }
+    .breadcrumb a { color:var(--blue-accent); text-decoration:none; cursor:pointer; }
+    .process-banner-title { font-size:13px; font-weight:800; color:var(--navy-dark); text-transform:uppercase; }
+    .process-banner-title span { color:#c0392b; }
+    .content-area { padding:14px 16px; flex:1; }
+    .process-map-wrapper { background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:18px; }
+    .map-grid-layout { display:grid; grid-template-columns:150px 1fr 150px; gap:16px; align-items:stretch; margin-top:10px; }
+    @media (max-width:980px) { .map-grid-layout { grid-template-columns:1fr; } }
+    .io-box { background:linear-gradient(180deg,#183d6e 0%,#0f294a 100%); color:#fff; border-radius:8px; padding:16px 12px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-weight:700; font-size:13px; }
+    .io-icon { font-size:30px; margin-bottom:10px; background:rgba(255,255,255,0.12); width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+    .process-tiers { display:flex; flex-direction:column; gap:14px; }
+    .tier-box { border-radius:8px; padding:12px 14px; border:2px solid transparent; transition:opacity 0.2s; }
+    .tier-box.dimmed { opacity:0.28; }
+    .tier-estrategico { background:#ebf3fa; border-color:#1b4f72; }
+    .tier-misional { background:#eafaf1; border-color:#1e8449; }
+    .tier-apoyo { background:#f0f7fc; border-color:#2874a6; }
+    .tier-label { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px; display:flex; justify-content:space-between; }
+    .tier-estrategico .tier-label { color:#1b4f72; } .tier-misional .tier-label { color:#1e8449; } .tier-apoyo .tier-label { color:#2874a6; }
+    .process-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; }
+    .proc-card { background:#fff; border:1px solid #cbd5e1; border-left:5px solid var(--navy-main); border-radius:6px; padding:11px 12px; cursor:pointer; transition:transform 0.15s,box-shadow 0.15s; display:flex; flex-direction:column; justify-content:space-between; }
+    .proc-card:hover { transform:translateY(-2px); box-shadow:0 5px 12px rgba(15,41,74,0.14); border-color:var(--blue-accent); }
+    .tier-estrategico .proc-card { border-left-color:#1b4f72; } .tier-misional .proc-card { border-left-color:#1e8449; background:#fcfffd; } .tier-apoyo .proc-card { border-left-color:#2874a6; }
+    .proc-code { font-size:10px; font-weight:800; color:var(--text-muted); margin-bottom:3px; }
+    .proc-title { font-size:13px; font-weight:700; color:var(--navy-dark); margin-bottom:6px; }
+    .proc-leader { font-size:11px; color:#475569; border-top:1px dashed #e2e8f0; padding-top:5px; }
+    .map-footer-filters { margin-top:16px; padding-top:12px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .counter-badge { font-size:20px; font-weight:800; color:#1e8449; }
+    .filter-pills { display:flex; gap:8px; flex-wrap:wrap; }
+    .pill-btn { padding:7px 14px; border:none; border-radius:4px; font-weight:700; font-size:12px; cursor:pointer; color:#fff; }
+    .pill-all { background:#334155; } .pill-est { background:#1b4f72; } .pill-mis { background:#1e8449; } .pill-apo { background:#2874a6; }
+    .tabs-bar { display:flex; gap:4px; border-bottom:2px solid #94a3b8; margin-bottom:14px; flex-wrap:wrap; }
+    .tab-btn { padding:8px 14px; border:1px solid #94a3b8; border-bottom:none; border-radius:5px 5px 0 0; background:linear-gradient(180deg,#fff 0%,#e2e8f0 100%); color:#334155; font-weight:700; font-size:12px; cursor:pointer; }
+    .tab-btn.active { background:linear-gradient(180deg,#cbd5e1 0%,#94a3b8 100%); color:#0f172a; border-color:#64748b; }
+    .siga-table { width:100%; border-collapse:collapse; background:#fff; font-size:12px; }
+    .siga-table th { background:var(--header-table); color:#fff; font-weight:700; text-align:center; padding:8px; border:1px solid #475569; font-size:11px; }
+    .siga-table td { padding:7px 9px; border:1px solid #94a3b8; vertical-align:middle; }
+    .siga-table tr:nth-child(even) td { background:#f8fafc; }
+    .doc-view-btn { background:#e0f2fe; border:1px solid #0284c7; color:#0369a1; border-radius:4px; padding:5px 9px; cursor:pointer; font-weight:700; font-size:11.5px; }
+    .doc-view-btn:hover { background:#0284c7; color:#fff; }
+    .op-chip { background:#fef3c7; border:1px solid #d97706; color:#92400e; border-radius:5px; padding:6px 11px; cursor:pointer; font-weight:700; font-size:12px; display:inline-flex; align-items:center; gap:6px; }
+    .op-chip:hover { background:#d97706; color:#fff; }
+    .status-badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; background:#dcfce7; color:#166534; border:1px solid #86efac; }
+    .ficha-grid { width:100%; border-collapse:collapse; background:#fff; margin-bottom:16px; }
+    .ficha-grid th { background:#94a3b8; color:#0f172a; font-weight:800; text-align:center; padding:8px 12px; border:1px solid #64748b; width:240px; font-size:11px; }
+    .ficha-grid td { padding:9px 12px; border:1px solid #64748b; font-size:12px; line-height:1.45; }
+    .org-tree { display:flex; flex-direction:column; align-items:center; gap:18px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:20px; }
+    .org-node { background:var(--navy-dark); color:#fff; padding:10px 18px; border-radius:6px; font-weight:700; text-align:center; min-width:220px; }
+    .org-staff { background:var(--amber-light); color:#92400e; border:1px dashed #d97706; padding:7px 14px; border-radius:6px; font-weight:700; font-size:12px; }
+    .org-branches { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; width:100%; }
+    .org-branch-card { border:1px solid #94a3b8; border-radius:6px; background:#f8fafc; overflow:hidden; }
+    .org-branch-head { background:var(--blue-accent); color:#fff; padding:8px 10px; font-weight:700; text-align:center; }
+    .org-sublist { list-style:none; padding:10px; display:flex; flex-direction:column; gap:6px; }
+    .org-sublist li { background:#fff; border:1px solid #cbd5e1; border-left:4px solid var(--amber-gold); padding:6px 10px; border-radius:4px; font-size:12px; font-weight:600; }
+    .search-input { width:100%; max-width:480px; padding:7px 12px; border:1px solid #94a3b8; border-radius:4px; font-size:12px; margin-bottom:12px; }
+    .legacy-frame { width:100%; height:calc(100vh - 155px); min-height:620px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); align-items:center; justify-content:center; z-index:999; }
+    .modal-card { background:#fff; width:92%; max-width:460px; border-radius:8px; border:2px solid var(--navy-main); overflow:hidden; }
+    .modal-head { background:var(--navy-dark); color:#fff; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; font-weight:700; }
+    .modal-body { padding:16px; line-height:1.5; }
+    .hidden { display:none !important; }
+  
+body.iso9001-mode .content-area > :not(#iso9001NativeSection) { display: none !important; }
+body.iso9001-mode #iso9001NativeSection { display: block !important; }
+body:not(.iso9001-mode) #iso9001NativeSection { display: none !important; }
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="company-badge"><img src="/logo.png" alt="Areconsa" style="height:50px;width:auto;object-fit:contain;" /><div><div class="company-name" style="font-size:18px;color:#003366;">Areconsa</div><div class="company-sub" style="color:#1e293b;text-transform:none;font-size:11.5px;font-weight:600;">Sistema de Gestión de Maquinaria</div></div></div>
+      <div>
+        <div class="siga-acronym">SIG<span>A</span></div>
+        <div class="siga-desc">Sistema Integrado de Gestión Areconsa · ISO 9001:2026</div>
+      </div>
+    </div>
+    <div class="user-panel">
+      <div class="user-name" id="header-user-name">Usuario Areconsa</div>
+      <div class="user-role" id="header-session-status">Líder TIC · Administrador Sistema Integrado de Gestión</div>
+      <div class="quick-icons">
+        <button class="q-btn" title="Mapa de Procesos" onclick="switchModule('red')">⌂ Mapa</button>
+        <button class="q-btn" title="Organigrama" onclick="switchModule('organigrama')">👥 Organigrama</button>
+        <button class="q-btn" id="btn-auth-modal" onclick="openLoginModal()">🔑 Iniciar Sesión</button>
+        <button class="q-btn" id="btn-logout-siga" onclick="cerrarSesionSiga()" title="Cerrar Sesión">🚪 Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <aside class="sidebar">
+      <div>
+        <div class="menu-box">
+          <div class="menu-header">1. Gestión Documental (ISO 9001)</div>
+          <button class="menu-item active" id="nav-red" onclick="switchModule('red')">🗺️ Red de Procesos</button>
+          <button class="menu-item" id="nav-caracterizacion" onclick="switchModule('caracterizacion')">📋 Caracterización Proceso</button>
+          <button class="menu-item" id="nav-documentos" onclick="switchModule('documentos')">📑 Documentos del SIG</button>
+          <button class="menu-item" id="nav-organigrama" onclick="switchModule('organigrama')">🏢 Organigrama y Cargos</button>
+          <button class="menu-item" id="nav-trd" onclick="switchModule('trd')">🗄️ Tablas de Retención (TRD)</button>
+          <button type="button" class="menu-item" id="nav-iso9001" onclick="switchModule('iso9001')">✅ Auditoría ISO 9001:2026</button>
+        </div>
+
+        <div class="menu-box">
+          <div class="menu-header ops">2. Módulos Operativos</div>
+          <button class="menu-item" id="nav-op-dashboard" onclick="openLegacyModule('dashboard','Dashboard Operativo y Flota','OPE')">📊 Dashboard y Flota</button>
+          <button class="menu-item" id="nav-op-combustible" onclick="openLegacyModule('combustible','Combustible (Gasolina y ACPM)','LOG')">⛽ Combustible / Gasolina</button>
+          <button class="menu-item" id="nav-op-documentos" onclick="openLegacyModule('documentos','Gestor Documental de Flota y Personal','LOG')">📂 Gestor Documental</button>
+          <button class="menu-item" id="nav-op-operativa" onclick="openLegacyUrl('/areconsa/gestion_operativa.html','Gestión Operativa de Maquinaria','OPE')">🚜 Gestión Operativa</button>
+          <button class="menu-item" id="nav-op-mantenimientos" onclick="openLegacyModule('mantenimientos','Mantenimiento Preventivo y Correctivo','MNT')">🔧 Mantenimientos</button>
+          <button class="menu-item" id="nav-op-ordenes" onclick="openLegacyModule('ordenes','Órdenes de Trabajo','MNT')">📝 Órdenes de Trabajo</button>
+          <button class="menu-item" id="nav-op-cotizaciones" onclick="openLegacyModule('cotizaciones','Cotizaciones Comerciales','OPE')">💲 Cotizaciones</button>
+          <button class="menu-item" id="nav-op-inventario" onclick="openLegacyModule('inventario','Inventario de Almacén y Repuestos','ALM')">📦 Inventario / Almacén</button>
+          <button class="menu-item" id="nav-op-empleados" onclick="openLegacyModule('empleados','Gestión de Empleados y Conductores','GTH')">👷 Empleados</button>
+          <button class="menu-item" id="nav-op-extintores" onclick="openLegacyUrl('/areconsa/extintores.html','Control de Extintores e Inspección QR','GTH')">🧯 Extintores (QR)</button>
+          <button class="menu-item" id="nav-op-gestion-humana" onclick="openLegacyUrl('/areconsa/gestion-humana.html','Control de Extintores e Inspección QR','GTH')">📋 Gestión Humana (Trámites)</button>
+          <button class="menu-item" id="nav-op-admin-permisos" style="display:none;" onclick="document.querySelectorAll('.menu-item').forEach(b=>b.classList.remove('active')); this.classList.add('active'); switchModule('legacy'); document.getElementById('legacyFrame').src='/areconsa/admin-permisos.html';">🔐 Permisos de Acceso</button>
+          <button class="menu-item" id="nav-op-alertas" onclick="openLegacyModule('alertas','Alertas de Vencimientos SOAT/RTM','LOG')">🔔 Alertas Vencimientos</button>
+          <button class="menu-item" id="nav-op-sms" onclick="openLegacyUrl('/areconsa/alertas-sms.html','Alertas WhatsApp y SMS','TIC')">💬 Alertas SMS / WhatsApp</button>
+          <button class="menu-item" id="nav-op-centros" onclick="openLegacyModule('centros-costo','Centros de Costo','GCF')">💰 Centros de Costo</button>
+          <button class="menu-item" id="nav-op-clientes" onclick="openLegacyModule('clientes','Clientes y Obras','OPE')">🤝 Clientes</button>
+          <button class="menu-item" id="nav-op-proveedores" onclick="openLegacyModule('proveedores','Proveedores','GCF')">🚚 Proveedores</button>
+          <button class="menu-item" id="nav-op-reportes" onclick="openLegacyModule('reportes','Reportes Gerenciales','DIR')">📈 Reportes</button>
+          <button class="menu-item" id="nav-op-usuarios" onclick="openLegacyModule('usuarios','Administración de Usuarios','TIC')">👤 Usuarios</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer-card">
+        <div class="iso-pill">ISO 9001:2026</div>
+        <div style="font-size:11px; color:#334155; font-weight:600;">
+          <span id="db-status-label">Conectando PostgreSQL...</span><br/>
+          <span style="color:#64748b; font-weight:400;">Yumbo, Valle del Cauca</span>
+        </div>
+      </div>
+    </aside>
+    <main class="workspace">
+      <div class="sub-bar">
+        <span id="fecha-actual"></span>
+        <span>SIGA Integrado · Areconsa S.A.S.</span>
+      </div>
+      <div class="breadcrumb-bar">
+        <div class="breadcrumb" id="breadcrumb-text"><a onclick="switchModule('red')">Mapa de Procesos</a> / Red Institucional (8 Procesos)</div>
+        <div class="process-banner-title" id="banner-right-title">SISTEMA INTEGRADO DE GESTIÓN <span>ARECONSA S.A.S.</span></div>
+      </div>
+
+      <div class="content-area">
+        <section id="view-red" class="process-map-wrapper">
+          <h2 style="font-size:16px; color:var(--navy-dark);">Mapa de Procesos — Areconsa S.A.S.</h2>
+          <p style="font-size:12px; color:var(--text-muted);">Selecciona un proceso para ver su caracterización, formatos ISO y módulos operativos asociados, o abre directamente cualquier módulo en el menú izquierdo.</p>
+          <div class="map-grid-layout">
+            <div class="io-box"><div class="io-icon">👥</div><div>Necesidades y expectativas de las partes interesadas</div></div>
+            <div class="process-tiers">
+              <div class="tier-box tier-estrategico" id="tier-estrategico">
+                <div class="tier-label"><span>1. Procesos Estratégicos</span><span>2 Procesos</span></div>
+                <div class="process-cards" id="cards-estrategico"></div>
+              </div>
+              <div class="tier-box tier-misional" id="tier-misional">
+                <div class="tier-label"><span>2. Procesos Misionales</span><span>1 Proceso</span></div>
+                <div class="process-cards" id="cards-misional"></div>
+              </div>
+              <div class="tier-box tier-apoyo" id="tier-apoyo">
+                <div class="tier-label"><span>3. Procesos de Apoyo</span><span>5 Procesos</span></div>
+                <div class="process-cards" id="cards-apoyo"></div>
+              </div>
+            </div>
+            <div class="io-box"><div class="io-icon">🤝</div><div>Clientes satisfechos</div></div>
+          </div>
+          <div class="map-footer-filters">
+            <div class="counter-badge" id="counter-label">8 procesos</div>
+            <div class="filter-pills">
+              <button class="pill-btn pill-all" onclick="filterTier('all')">Todos (8)</button>
+              <button class="pill-btn pill-est" onclick="filterTier('estrategico')">Procesos Estratégicos</button>
+              <button class="pill-btn pill-mis" onclick="filterTier('misional')">Procesos Misionales</button>
+              <button class="pill-btn pill-apo" onclick="filterTier('apoyo')">Procesos de Apoyo</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-caracterizacion" class="hidden">
+          <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <label for="select-proceso" style="font-weight:700; color:var(--navy-dark); margin-right:6px;">Proceso activo:</label>
+              <select id="select-proceso" onchange="renderCaracterizacion(this.value)" style="padding:6px 10px; border:1px solid #94a3b8; border-radius:4px; font-weight:700;"></select>
+            </div>
+            <button class="doc-view-btn" onclick="switchModule('red')">← Volver al Mapa de Procesos</button>
+          </div>
+          <div id="proceso-modulos-bar" style="margin-bottom:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;"></div>
+          <div class="tabs-bar">
+            <button class="tab-btn active" id="tab-info" onclick="switchTab('info')">Información General</button>
+            <button class="tab-btn" id="tab-ref" onclick="switchTab('ref')">Documentos de Referencia</button>
+            <button class="tab-btn" id="tab-docs" onclick="switchTab('docs')">Documentos del Proceso</button>
+            <button class="tab-btn" id="tab-form" onclick="switchTab('form')">Formatos</button>
+          </div>
+          <div id="tab-content-area"></div>
+        </section>
+
+        <section id="view-documentos" class="hidden">
+          <input type="text" id="global-doc-search" class="search-input" placeholder="Buscar por código (ej. TIC-F-001), nombre o proceso..." onkeyup="renderAllDocsTable()" />
+          <div id="all-docs-container"></div>
+        </section>
+
+        <section id="view-organigrama" class="hidden">
+          <div class="org-tree">
+            <div class="org-node">GERENTE GENERAL<br/><span style="font-size:11px; font-weight:400; color:#cbd5e1;">Direccionamiento Estratégico</span></div>
+            <div class="org-staff">⚖️ Staff / Asesoría Externa: <strong>Revisoría Fiscal</strong></div>
+            <div class="org-branches">
+              <div class="org-branch-card"><div class="org-branch-head">Gestión Operativa (Misional)</div><ul class="org-sublist"><li>Área de Ingeniería</li><li>Operarios de Equipo y Volquetas</li><li>Logística</li><li>Mantenimiento</li></ul></div>
+              <div class="org-branch-card"><div class="org-branch-head">Gestión Contable y Financiero</div><ul class="org-sublist"><li>Auxiliar Administrativo</li><li>Auxiliar Contable</li><li>Almacén</li></ul></div>
+              <div class="org-branch-card"><div class="org-branch-head">Gestión Humana (Estratégico)</div><ul class="org-sublist"><li>Seguridad y Salud en el Trabajo (SST)</li><li>Bienestar y Nómina</li></ul></div>
+              <div class="org-branch-card"><div class="org-branch-head">Tecnología de la Información (TIC)</div><ul class="org-sublist"><li>Infraestructura, Redes y Servidores</li><li>Desarrollo SIGA y Automatización</li></ul></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-trd" class="hidden">
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:16px;">
+            <h3 style="color:var(--navy-dark); margin-bottom:10px;">Tablas de Retención Documental (TRD) — Areconsa S.A.S.</h3>
+            <table class="siga-table">
+              <thead><tr><th>Código Serie</th><th>Proceso</th><th>Serie Documental</th><th>Gestión</th><th>Central</th><th>Disposición Final</th></tr></thead>
+              <tbody>
+                <tr><td><strong>DIR-01</strong></td><td>Direccionamiento Estratégico</td><td>Actas de Revisión por la Dirección</td><td>2 años</td><td>8 años</td><td>Conservación Total</td></tr>
+                <tr><td><strong>OPE-02</strong></td><td>Gestión Operativa</td><td>Contratos de Maquinaria y Volquetas</td><td>2 años</td><td>10 años</td><td>Digitalización</td></tr>
+                <tr><td><strong>GTH-03</strong></td><td>Gestión Humana</td><td>Historias Laborales y Soportes SST</td><td>Activo</td><td>20 años</td><td>Conservación Total</td></tr>
+                <tr><td><strong>TIC-04</strong></td><td>TIC</td><td>Actas Entrega Equipos y Backups</td><td>2 años</td><td>5 años</td><td>Eliminación Segura</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section id="iso9001NativeSection">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <div>
+      <h3 style="margin:0;color:#0f2942;">ISO 9001:2026 — Auditoría y Trazabilidad</h3>
+      <small style="color:#475569;">Bitácora, Documentos (7.5), Riesgos/Oportunidades (6.1) y No Conformidades (10.2)</small>
+    </div>
+    <button type="button" class="iso-btn secondary" onclick="switchModule('trd')">← Volver a TRD</button>
+  </div>
+
+  <div class="iso-tabs">
+    <button type="button" class="iso-tab-btn active" data-isotab="audit" onclick="isoNativeTab('audit')">Bitácora</button>
+    <button type="button" class="iso-tab-btn" data-isotab="docs" onclick="isoNativeTab('docs')">Documentos (7.5)</button>
+    <button type="button" class="iso-tab-btn" data-isotab="risks" onclick="isoNativeTab('risks')">Riesgos (6.1)</button>
+    <button type="button" class="iso-tab-btn" data-isotab="ncs" onclick="isoNativeTab('ncs')">No Conformidades (10.2)</button>
+  </div>
+
+  <div id="isoNativeMsg" class="iso-msg"></div>
+
+  <div id="isoPanel-audit" class="iso-panel">
+    <div class="iso-toolbar">
+      <input id="isoAuditTabla" placeholder="Tabla (ej. documentos_equipo)">
+      <input id="isoAuditUsuario" placeholder="Usuario">
+      <button type="button" class="iso-btn" onclick="isoNativeLoadAudit()">Consultar</button>
+    </div>
+    <div class="iso-table-wrap">
+      <table class="iso-table">
+        <thead><tr><th>Fecha</th><th>Usuario</th><th>IP</th><th>Tabla</th><th>ID</th><th>Acción</th><th>Motivo</th></tr></thead>
+        <tbody id="isoAuditBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="isoPanel-docs" class="iso-panel" style="display:none;">
+    <div class="iso-table-wrap">
+      <table class="iso-table">
+        <thead><tr><th>Código</th><th>Título</th><th>Cláusula</th><th>Versión</th><th>Estado</th></tr></thead>
+        <tbody id="isoDocsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="isoPanel-risks" class="iso-panel" style="display:none;">
+    <div class="iso-table-wrap">
+      <table class="iso-table">
+        <thead><tr><th>Código</th><th>Proceso</th><th>Tipo</th><th>Climático</th><th>Nivel</th><th>Estado</th></tr></thead>
+        <tbody id="isoRisksBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="isoPanel-ncs" class="iso-panel" style="display:none;">
+    <div class="iso-table-wrap">
+      <table class="iso-table">
+        <thead><tr><th>Código</th><th>Fuente</th><th>Descripción</th><th>Estado</th><th>Acción</th></tr></thead>
+        <tbody id="isoNcsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+        
+
+        <section id="view-legacy" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+            <span id="legacy-caption" style="font-weight:700; color:var(--navy-dark);">Módulo Operativo</span>
+            <div style="display:flex; gap:8px;">
+              <button class="doc-view-btn" onclick="document.getElementById('legacy-iframe').contentWindow.location.reload()">↻ Recargar Módulo</button>
+              <button class="doc-view-btn" onclick="switchModule('red')">← Volver al Mapa de Procesos</button>
+            </div>
+          </div>
+          <iframe id="legacy-iframe" class="legacy-frame" src="about:blank"></iframe>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="doc-modal">
+    <div class="modal-card">
+      <div class="modal-head"><span id="modal-title">Detalle</span><button onclick="document.getElementById('doc-modal').style.display='none'" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button></div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="login-modal">
+    <div class="modal-card">
+      <div class="modal-head"><span>Autenticación Areconsa S.A.S.</span><button onclick="document.getElementById('login-modal').style.display='none'" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button></div>
+      <div class="modal-body">
+        <p style="font-size:12px; color:#475569; margin-bottom:10px;">Inicia sesión una sola vez para habilitar los módulos operativos (Combustible, Gestor Documental, Flota, etc.):</p>
+        <input type="text" id="login-user" placeholder="Usuario o correo" style="width:100%;padding:8px;margin-bottom:8px;border:1px solid #94a3b8;border-radius:4px;" />
+        <input type="password" id="login-pass" placeholder="Contraseña" style="width:100%;padding:8px;margin-bottom:10px;border:1px solid #94a3b8;border-radius:4px;" />
+        <div id="login-error" style="color:#b91c1c;font-size:12px;margin-bottom:8px;"></div>
+        <button onclick="doSigaLogin()" style="width:100%;padding:9px;background:var(--navy-main);color:#fff;border:none;border-radius:4px;font-weight:700;cursor:pointer;">Ingresar al Sistema</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const SIGA_API = location.protocol === "https:" ? "https://api.areconsa.com.co/api" : `http://${location.hostname}:8083/api`;
+    let PROCESOS_ARECONSA = [];
+    let currentProcessId = 'tic';
+    let currentTab = 'info';
+
+    const MODULOS_POR_PROCESO = {
+      DIR: [{ label: '📊 Dashboard Gerencial', mod: 'dashboard' }, { label: '📈 Reportes', mod: 'reportes' }],
+      GTH: [{ label: '👷 Empleados', mod: 'empleados' }, { label: '🧯 Extintores (SST)', url: '/areconsa/extintores.html' }, { label: '📋 Trámites y Permisos (GH)', url: '/areconsa/gestion-humana.html' }],
+      OPE: [{ label: '🚜 Gestión Operativa', url: '/areconsa/gestion_operativa.html' }, { label: '💲 Cotizaciones', mod: 'cotizaciones' }, { label: '🤝 Clientes', mod: 'clientes' }],
+      GCF: [{ label: '💰 Centros de Costo', mod: 'centros-costo' }, { label: '🚚 Proveedores', mod: 'proveedores' }],
+      LOG: [{ label: '⛽ Combustible / Gasolina', mod: 'combustible' }, { label: '📂 Gestor Documental', mod: 'documentos' }, { label: '🔔 Alertas Vencimientos', mod: 'alertas' }],
+      MNT: [{ label: '🔧 Mantenimientos', mod: 'mantenimientos' }, { label: '📝 Órdenes de Trabajo', mod: 'ordenes' }],
+      ALM: [{ label: '📦 Inventario / Almacén', mod: 'inventario' }],
+      TIC: [{ label: '💬 Alertas SMS / WhatsApp', url: '/areconsa/alertas-sms.html' }, { label: '👤 Usuarios', mod: 'usuarios' }]
+    };
+
+    document.getElementById('fecha-actual').textContent = new Date().toLocaleDateString('es-CO', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+
+    function decodeJwtPayload(token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')
+        );
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function cerrarSesionSiga() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('perfil');
+      window.location.href = '/areconsa/login.html';
+    }
+
+    function actualizarEstadoSesion() {
+      const token = localStorage.getItem('token');
+      const userRaw = localStorage.getItem('user');
+      const btn = document.getElementById('btn-auth-modal');
+      const nameEl = document.getElementById('header-user-name');
+      const statusEl = document.getElementById('header-session-status');
+
+      if (token) {
+        let u = {};
+        if (userRaw && userRaw !== 'undefined' && userRaw !== 'null') {
+          try { u = JSON.parse(userRaw); } catch (e) {}
+        }
+        const jwtData = decodeJwtPayload(token);
+        const info = Object.assign({}, jwtData, u);
+
+        const displayName = info.nombre_completo || info.nombre || info.name || info.full_name || info.username || info.email || info.correo || 'Usuario Autenticado';
+        const displayRole = info.cargo || info.rol || info.perfil || localStorage.getItem('perfil') || 'Sesión Activa';
+
+        nameEl.textContent = displayName;
+        statusEl.textContent = displayRole + ' · SIGA y Módulos Operativos';
+        btn.textContent = '🔓 Sesión Activa';
+      } else {
+        nameEl.textContent = 'Invitado (Sin sesión)';
+        statusEl.textContent = 'Modo Consulta SIG · Inicia sesión para módulos operativos';
+        btn.textContent = '🔑 Iniciar Sesión';
+      }
+    }
+
+    function openLoginModal() { document.getElementById('login-modal').style.display = 'flex'; }
+
+    async function doSigaLogin() {
+      const username = document.getElementById('login-user').value.trim();
+      const password = document.getElementById('login-pass').value;
+      const errBox = document.getElementById('login-error');
+      errBox.textContent = '';
+      try {
+        const res = await fetch(`${SIGA_API}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email: username, password })
+        });
+        const data = await res.json();
+        if (res.ok && data.token) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.usuario || data.user || data));
+          document.getElementById('login-modal').style.display = 'none';
+          actualizarEstadoSesion();
+          const iframe = document.getElementById('legacy-iframe');
+          if (iframe.src && iframe.src !== 'about:blank') iframe.contentWindow.location.reload();
+        } else {
+          errBox.textContent = data.error || data.message || 'Credenciales incorrectas';
+        }
+      } catch (e) {
+        errBox.textContent = 'Error de conexión con /api/auth/login';
+      }
+    }
+
+    async function cargarDatosDesdeAPI() {
+      for (const url of [`${SIGA_API}/sig/procesos`, '/api/sig/procesos']) {
+        try {
+          const resp = await fetch(url);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data.ok && Array.isArray(data.procesos) && data.procesos.length > 0) {
+              PROCESOS_ARECONSA = data.procesos;
+              document.getElementById('db-status-label').textContent = `${data.total} Procesos (PostgreSQL)`;
+              renderMapa();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+      document.getElementById('db-status-label').textContent = 'Sin conexión API /api/sig';
+    }
+
+    function renderMapa() {
+      const containers = {
+        estrategico: document.getElementById('cards-estrategico'),
+        misional: document.getElementById('cards-misional'),
+        apoyo: document.getElementById('cards-apoyo')
+      };
+      const select = document.getElementById('select-proceso');
+      Object.values(containers).forEach(c => c.innerHTML = '');
+      select.innerHTML = '';
+
+      PROCESOS_ARECONSA.forEach(proc => {
+        const card = document.createElement('div');
+        card.className = 'proc-card';
+        card.innerHTML = `<div><div class="proc-code">CÓDIGO: ${proc.codigo}</div><div class="proc-title">${proc.nombre}</div></div><div class="proc-leader">👤 ${proc.lider}</div>`;
+        card.onclick = () => { currentProcessId = proc.id; currentTab = 'info'; select.value = proc.id; switchModule('caracterizacion'); };
+        if (containers[proc.tipo]) containers[proc.tipo].appendChild(card);
+
+        const opt = document.createElement('option');
+        opt.value = proc.id;
+        opt.textContent = `${proc.codigo} - ${proc.nombre} (${proc.tipoLabel})`;
+        select.appendChild(opt);
+      });
+      renderAllDocsTable();
+    }
+
+    function filterTier(tier) {
+      ['estrategico', 'misional', 'apoyo'].forEach(t => {
+        document.getElementById('tier-' + t).classList.toggle('dimmed', tier !== 'all' && tier !== t);
+      });
+      const labels = { all: '8 procesos', estrategico: '2 procesos estratégicos', misional: '1 proceso misional', apoyo: '5 procesos de apoyo' };
+      document.getElementById('counter-label').textContent = labels[tier];
+    }
+
+    function clearActiveNav() {
+      document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+    }
+
+    function switchModule(mod) {
+      const views = ['red', 'caracterizacion', 'documentos', 'organigrama', 'trd', 'legacy'];
+      const isoSec = document.getElementById('iso9001NativeSection');
+      const contentArea = document.querySelector('.content-area');
+      const legIframe = document.getElementById('legacy-iframe');
+
+      if (typeof clearActiveNav === 'function') clearActiveNav();
+      document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+
+      if (mod === 'iso9001') {
+        document.body.classList.add('iso9001-mode');
+        if (legIframe) legIframe.src = 'about:blank';
+        if (contentArea) {
+          Array.from(contentArea.children).forEach(el => {
+            if (el.id !== 'iso9001NativeSection') {
+              if (!('isoPrevDisplay' in el.dataset)) {
+                el.dataset.isoPrevDisplay = el.style.display || '';
+              }
+              el.style.display = 'none';
+            }
+          });
+        }
+        const navIso = document.getElementById('nav-iso9001');
+        if (navIso) navIso.classList.add('active');
+        if (isoSec) {
+          isoSec.classList.add('active');
+          isoSec.style.display = 'block';
+        }
+        const bc = document.getElementById('breadcrumb-text');
+        const br = document.getElementById('banner-right-title');
+        if (bc) bc.innerHTML = `<a onclick="switchModule('red')">Mapa de Procesos</a> / <strong>Auditoría ISO 9001:2026</strong>`;
+        if (br) br.innerHTML = `AUDITORÍA Y TRAZABILIDAD <span>ISO 9001:2026</span>`;
+        if (typeof window.isoNativeTab === 'function') {
+          try { window.isoNativeTab('audit'); } catch (e) { console.error(e); }
+        }
+        return;
+      }
+
+      document.body.classList.remove('iso9001-mode');
+      if (isoSec) {
+        isoSec.classList.remove('active');
+        isoSec.style.display = 'none';
+      }
+      if (contentArea) {
+        Array.from(contentArea.children).forEach(el => {
+          if (el.id !== 'iso9001NativeSection' && 'isoPrevDisplay' in el.dataset) {
+            el.style.display = el.dataset.isoPrevDisplay;
+            delete el.dataset.isoPrevDisplay;
+          }
+        });
+      }
+
+      views.forEach(m => {
+        const el = document.getElementById('view-' + m);
+        if (el) el.classList.add('hidden');
+      });
+
+      const nav = document.getElementById('nav-' + mod);
+      if (nav) nav.classList.add('active');
+      const view = document.getElementById('view-' + mod);
+      if (view) view.classList.remove('hidden');
+
+      if (mod === 'caracterizacion' && typeof renderCaracterizacion === 'function') {
+        renderCaracterizacion(currentProcessId);
+      }
+      if (mod === 'red') {
+        const bc = document.getElementById('breadcrumb-text');
+        const br = document.getElementById('banner-right-title');
+        if (bc) bc.innerHTML = `<a onclick="switchModule('red')">Mapa de Procesos</a> / Red Institucional (8 Procesos)`;
+        if (br) br.innerHTML = `SISTEMA INTEGRADO DE GESTIÓN <span>ARECONSA S.A.S.</span>`;
+      }
+    }
+
+    
+    function openLegacyModule(modKey, titulo, procCode) {
+      if (!localStorage.getItem('token')) openLoginModal();
+      switchModule('legacy');
+      const navMap = {
+        'dashboard':'nav-op-dashboard','combustible':'nav-op-combustible','documentos':'nav-op-documentos',
+        'mantenimientos':'nav-op-mantenimientos','ordenes':'nav-op-ordenes','cotizaciones':'nav-op-cotizaciones',
+        'inventario':'nav-op-inventario','empleados':'nav-op-empleados','alertas':'nav-op-alertas',
+        'centros-costo':'nav-op-centros','clientes':'nav-op-clientes','proveedores':'nav-op-proveedores',
+        'reportes':'nav-op-reportes','usuarios':'nav-op-usuarios'
+      };
+      if (navMap[modKey]) { clearActiveNav(); document.getElementById(navMap[modKey]).classList.add('active'); }
+      document.getElementById('breadcrumb-text').innerHTML = `<a onclick="switchModule('red')">Mapa de Procesos</a> / Proceso ${procCode} / <strong>${titulo}</strong>`;
+      document.getElementById('banner-right-title').innerHTML = `MÓDULO OPERATIVO · <span>${titulo}</span>`;
+      document.getElementById('legacy-caption').textContent = `${titulo} (Proceso ${procCode})`;
+      if (modKey !== 'iso9001') { document.getElementById('legacy-iframe').src = `/areconsa/dashboard.html?embed=siga&mod=${encodeURIComponent(modKey)}&_v=${Date.now()}`; }
+    }
+
+    function openLegacyUrl(url, titulo, procCode) {
+      switchModule('legacy');
+      document.getElementById('breadcrumb-text').innerHTML = `<a onclick="switchModule('red')">Mapa de Procesos</a> / Proceso ${procCode} / <strong>${titulo}</strong>`;
+      document.getElementById('banner-right-title').innerHTML = `MÓDULO OPERATIVO · <span>${titulo}</span>`;
+      document.getElementById('legacy-caption').textContent = `${titulo} (Proceso ${procCode})`;
+      document.getElementById('legacy-iframe').src = url;
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['info', 'ref', 'docs', 'form'].forEach(t => document.getElementById('tab-' + t).classList.toggle('active', t === tabName));
+      renderTabContent();
+    }
+
+    function renderCaracterizacion(procId) {
+      currentProcessId = procId;
+      const proc = PROCESOS_ARECONSA.find(p => p.id === procId) || PROCESOS_ARECONSA[0];
+      if (!proc) return;
+      document.getElementById('breadcrumb-text').innerHTML = `<a onclick="switchModule('red')">Mapa de Procesos</a> / Caracterización / <strong>${proc.nombre}</strong>`;
+      document.getElementById('banner-right-title').innerHTML = `CARACTERIZACIÓN DEL PROCESO <span>${proc.nombre}</span>`;
+
+      const bar = document.getElementById('proceso-modulos-bar');
+      const mods = MODULOS_POR_PROCESO[proc.codigo] || [];
+      bar.innerHTML = mods.length
+        ? `<span style="font-size:11.5px;font-weight:700;color:#475569;">Módulos operativos del proceso:</span>` +
+          mods.map(m => m.mod
+            ? `<button class="op-chip" onclick="openLegacyModule('${m.mod}','${m.label.replace(/^[^ ]+ /,'')}','${proc.codigo}')">${m.label}</button>`
+            : `<button class="op-chip" onclick="openLegacyUrl('${m.url}','${m.label.replace(/^[^ ]+ /,'')}','${proc.codigo}')">${m.label}</button>`
+          ).join('')
+        : '';
+      switchTab(currentTab);
+    }
+
+    function renderTabContent() {
+      const proc = PROCESOS_ARECONSA.find(p => p.id === currentProcessId) || PROCESOS_ARECONSA[0];
+      const area = document.getElementById('tab-content-area');
+      if (!proc) return;
+      if (currentTab === 'info') {
+        area.innerHTML = `<table class="ficha-grid"><tr><th>OBJETIVO DEL PROCESO</th><td>${proc.objetivo}</td></tr><tr><th>LÍDER DEL PROCESO</th><td><strong>${proc.lider}</strong> (${proc.tipoLabel} · ${proc.codigo})</td></tr><tr><th>ALCANCE</th><td>${proc.alcance}</td></tr></table><table class="siga-table"><thead><tr><th>PROVEEDORES</th><th>ENTRADAS</th><th>CICLO PHVA</th><th>ACTIVIDADES CLAVE</th><th>SALIDAS</th><th>CLIENTES</th></tr></thead><tbody><tr><td>${proc.sipoc.proveedores}</td><td>${proc.sipoc.entradas}</td><td style="text-align:center;font-weight:800;">P-H-V-A</td><td>${proc.sipoc.actividades}</td><td>${proc.sipoc.salidas}</td><td>${proc.sipoc.clientes}</td></tr></tbody></table>`;
+      } else if (currentTab === 'ref') {
+        area.innerHTML = `<table class="siga-table"><thead><tr><th>Código</th><th>Nombre del Documento de Referencia</th><th>Entidad Emisora</th></tr></thead><tbody>${proc.referencias.map(r => `<tr><td style="text-align:center;font-weight:700;">${r.codigo}</td><td>${r.nombre}</td><td style="text-align:center;">${r.entidad || 'Normativa Aplicable'}</td></tr>`).join('')}</tbody></table>`;
+      } else if (currentTab === 'docs') {
+        area.innerHTML = buildSigaDocTable(proc.documentos);
+      } else if (currentTab === 'form') {
+        area.innerHTML = buildSigaDocTable(proc.formatos);
+      }
+    }
+
+    function buildSigaDocTable(items) {
+      return `<table class="siga-table"><thead><tr><th>Ver</th><th>Código</th><th>Última Revisión</th><th>Última Actualización</th><th>Versión</th><th>Nombre</th><th>Líder</th><th>Estado</th><th>Relacionados</th></tr></thead><tbody>${items.map(d => `<tr><td style="text-align:center;"><button class="doc-view-btn" onclick="openDocModal('${d.codigo}','${d.nombre}','${d.lider}','${d.ver}','${d.act}')">📄 Ver</button></td><td style="text-align:center;font-weight:700;">${d.codigo}</td><td style="text-align:center;">${d.rev}</td><td style="text-align:center;">${d.act}</td><td style="text-align:center;">${d.ver}</td><td><strong>${d.nombre}</strong></td><td>${d.lider}</td><td style="text-align:center;"><span class="status-badge">${d.estado}</span></td><td style="text-align:center;">${d.rel || '-'}</td></tr>`).join('')}</tbody></table>`;
+    }
+
+    function renderAllDocsTable() {
+      const q = (document.getElementById('global-doc-search').value || '').toLowerCase();
+      const all = [];
+      PROCESOS_ARECONSA.forEach(p => { p.documentos.forEach(d => all.push(d)); p.formatos.forEach(f => all.push(f)); });
+      document.getElementById('all-docs-container').innerHTML = buildSigaDocTable(
+        all.filter(i => i.codigo.toLowerCase().includes(q) || i.nombre.toLowerCase().includes(q))
+      );
+    }
+
+    function openDocModal(codigo, nombre, lider, ver, act) {
+      document.getElementById('modal-title').textContent = `${codigo} — Versión ${ver}`;
+      document.getElementById('modal-body').innerHTML = `<p><strong>Documento:</strong> ${nombre}</p><p><strong>Líder:</strong> ${lider}</p><p><strong>Actualización:</strong> ${act} · <strong>Estado:</strong> Formalizado (ISO 9001:2026)</p>`;
+      document.getElementById('doc-modal').style.display = 'flex';
+    }
+
+    actualizarEstadoSesion();
+    cargarDatosDesdeAPI();
+  </script>
+<script id="script-restriccion-operario">
+document.addEventListener('DOMContentLoaded', async () => {
+  if (localStorage.getItem('pending_password_change') === '1') {
+    window.location.href = '/areconsa/login.html';
+    return;
+  }
+
+  const token = localStorage.getItem('token');
+  const perfil = (localStorage.getItem('perfil') || '').toUpperCase();
+  const adminBtn = document.getElementById('nav-op-admin-permisos');
+
+  if (perfil === 'SUPERUSUARIO') {
+    if (adminBtn) adminBtn.style.display = '';
+    return;
+  }
+
+  const apiBase = (location.hostname === 'localhost' || location.hostname.startsWith('192.168.'))
+    ? `http://${location.hostname}:8083/api/permisos-app`
+    : 'https://api.areconsa.com.co/api/permisos-app';
+
+  try {
+    const res = await fetch(apiBase + '/mis-modulos', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) throw new Error('No se pudieron cargar permisos');
+    const data = await res.json();
+    const permitidos = new Set((data.modulos || []).map(m => m.nav_id));
+
+    let primerVisible = null;
+    document.querySelectorAll('.menu-item').forEach(btn => {
+      if (permitidos.has(btn.id)) {
+        btn.style.display = '';
+        if (!primerVisible) primerVisible = btn;
+      } else {
+        btn.style.display = 'none';
+      }
+    });
+
+    if (primerVisible) primerVisible.click();
+  } catch (err) {
+    // Respaldo seguro si falla la consulta
+    if (perfil === 'OPERARIO') {
+      document.querySelectorAll('.menu-item').forEach(btn => {
+        if (btn.id !== 'nav-op-gestion-humana') btn.style.display = 'none';
+      });
+      const ghBtn = document.getElementById('nav-op-gestion-humana');
+      if (ghBtn) ghBtn.click();
+    }
+  }
+});
+</script>
+
+
+
+<style id="iso9001NativeStyle">
+  #iso9001NativeSection { display:none; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:16px; margin-top:12px; min-height:260px; }
+  #iso9001NativeSection.active { display:block; }
+  .iso-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+  .iso-tab-btn { padding:7px 12px; border:1px solid #1e3a5f; background:#fff; color:#1e3a5f; border-radius:6px; cursor:pointer; font-weight:600; }
+  .iso-tab-btn.active { background:#1e3a5f; color:#fff; }
+  .iso-toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center; }
+  .iso-toolbar input, .iso-toolbar select { padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; }
+  .iso-btn { padding:7px 12px; border:0; background:#0f4c81; color:#fff; border-radius:6px; cursor:pointer; font-weight:600; }
+  .iso-btn.secondary { background:#475569; }
+  .iso-table-wrap { overflow-x:auto; }
+  .iso-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .iso-table th, .iso-table td { border:1px solid #e2e8f0; padding:8px; text-align:left; }
+  .iso-table th { background:#0f2942; color:#fff; }
+  .iso-msg { margin:8px 0; font-size:13px; font-weight:600; }
+</style>
+
+
+
+<script id="iso9001NativeScript">
+(function() {
+  function getToken() {
+    for (const k of ["token", "authToken", "jwt", "accessToken", "areconsa_token"]) {
+      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (v) return v;
+    }
+    return "";
+  }
+  function getApiBase() {
+    const raw = window.API_URL || (location.hostname === "localhost" ? "http://localhost:8083/api" : "https://api.areconsa.com.co/api");
+    return String(raw).replace(/\/$/, "");
+  }
+  async function isoReq(path, opts = {}) {
+    const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+    const tok = getToken();
+    if (tok) headers["Authorization"] = "Bearer " + tok;
+    const res = await fetch(getApiBase() + path, { ...opts, headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    return data;
+  }
+  function setMsg(txt, isErr = false) {
+    const el = document.getElementById("isoNativeMsg");
+    if (!el) return;
+    el.textContent = txt;
+    el.style.color = isErr ? "#b91c1c" : "#15803d";
+  }
+
+  window.isoNativeTab = function(tab) {
+    document.querySelectorAll(".iso-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.isotab === tab));
+    document.querySelectorAll(".iso-panel").forEach(p => p.style.display = "none");
+    const panel = document.getElementById("isoPanel-" + tab);
+    if (panel) panel.style.display = "block";
+    if (tab === "audit") isoNativeLoadAudit();
+    if (tab === "docs") isoNativeLoadDocs();
+    if (tab === "risks") isoNativeLoadRisks();
+    if (tab === "ncs") isoNativeLoadNcs();
+  };
+
+  window.isoNativeLoadAudit = async function() {
+    try {
+      const q = new URLSearchParams();
+      const t = document.getElementById("isoAuditTabla")?.value.trim();
+      const u = document.getElementById("isoAuditUsuario")?.value.trim();
+      if (t) q.set("tabla", t);
+      if (u) q.set("usuario", u);
+      const rows = await isoReq("/iso/audit-log?" + q.toString());
+      const list = Array.isArray(rows) ? rows : (rows.rows || rows.data || []);
+      document.getElementById("isoAuditBody").innerHTML = list.length ? list.map(r =>
+        `<tr><td>${r.occurred_at || ""}</td><td>${r.usuario_app || ""}</td><td>${r.ip_origen || ""}</td><td>${r.tabla_afectada || ""}</td><td>${r.registro_id || ""}</td><td>${r.accion || ""}</td><td>${r.motivo_cambio || ""}</td></tr>`
+      ).join("") : `<tr><td colspan="7">Sin registros</td></tr>`;
+      setMsg(`Bitácora cargada (${list.length} registros).`);
+    } catch (e) { setMsg(e.message, true); }
+  };
+
+  window.isoNativeLoadDocs = async function() {
+    try {
+      const rows = await isoReq("/iso/documentos");
+      const list = Array.isArray(rows) ? rows : (rows.rows || rows.data || []);
+      document.getElementById("isoDocsBody").innerHTML = list.length ? list.map(r =>
+        `<tr><td>${r.codigo || ""}</td><td>${r.titulo || ""}</td><td>${r.clausula || ""}</td><td>${r.version || ""}</td><td>${r.estado || ""}</td></tr>`
+      ).join("") : `<tr><td colspan="5">Sin documentos</td></tr>`;
+      setMsg(`Documentos cargados (${list.length}).`);
+    } catch (e) { setMsg(e.message, true); }
+  };
+
+  window.isoNativeLoadRisks = async function() {
+    try {
+      const rows = await isoReq("/iso/riesgos");
+      const list = Array.isArray(rows) ? rows : (rows.rows || rows.data || []);
+      document.getElementById("isoRisksBody").innerHTML = list.length ? list.map(r =>
+        `<tr><td>${r.codigo || ""}</td><td>${r.proceso || ""}</td><td>${r.tipo || ""}</td><td>${r.factor_climatico ? "Sí" : "No"}</td><td>${r.nivel_riesgo || ""}</td><td>${r.estado || ""}</td></tr>`
+      ).join("") : `<tr><td colspan="6">Sin riesgos</td></tr>`;
+      setMsg(`Riesgos cargados (${list.length}).`);
+    } catch (e) { setMsg(e.message, true); }
+  };
+
+  window.isoNativeLoadNcs = async function() {
+    try {
+      const rows = await isoReq("/iso/no-conformidades");
+      const list = Array.isArray(rows) ? rows : (rows.rows || rows.data || []);
+      document.getElementById("isoNcsBody").innerHTML = list.length ? list.map(r =>
+        `<tr><td>${r.codigo || ""}</td><td>${r.fuente || ""}</td><td>${r.descripcion || ""}</td><td>${r.estado || ""}</td><td>${r.estado !== "CERRADA" ? `<button type="button" class="iso-btn" onclick="isoNativeCloseNc(${r.id})">Cerrar</button>` : "OK"}</td></tr>`
+      ).join("") : `<tr><td colspan="5">Sin no conformidades</td></tr>`;
+      setMsg(`No conformidades cargadas (${list.length}).`);
+    } catch (e) { setMsg(e.message, true); }
+  };
+
+  window.isoNativeCloseNc = async function(id) {
+    const accion = prompt("Acción correctiva / cierre (10.2):");
+    if (!accion) return;
+    try {
+      await isoReq(`/iso/no-conformidades/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ accion_correctiva: accion, eficacia_verificada: true, estado: "CERRADA", motivo_cambio: "Cierre NC ISO 9001:2026" })
+      });
+      setMsg("NC cerrada.");
+      isoNativeLoadNcs();
+    } catch (e) { setMsg(e.message, true); }
+  };
+
+  const origSwitch = window.switchModule;
+  window.switchModule = function(mod) {
+    const sec = document.getElementById("iso9001NativeSection");
+    document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+    if (mod === "iso9001") {
+      document.querySelectorAll(".module-section, .tab-content, [id^='module-'], [id^='panel-']").forEach(el => {
+        if (el !== sec) el.style.display = "none";
+      });
+      if (sec) sec.classList.add("active");
+      document.getElementById("nav-iso9001")?.classList.add("active");
+      isoNativeTab("audit");
+      return;
+    }
+    if (sec) sec.classList.remove("active");
+    if (typeof origSwitch === "function") return origSwitch.apply(this, arguments);
+  };
+})();
+</script>
+
+
+
+
+<script id="iso9001ModeHook">
+(function() {
+  const orig = window.switchModule;
+  if (typeof orig !== 'function') return;
+  window.switchModule = function(mod) {
+    if (mod === 'iso9001') {
+      document.body.classList.add('iso9001-mode');
+      document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+      const nav = document.getElementById('nav-iso9001');
+      if (nav) nav.classList.add('active');
+      const bc = document.getElementById('breadcrumb-text');
+      const br = document.getElementById('banner-right-title');
+      if (bc) bc.innerHTML = `<a onclick="switchModule('red')">Mapa de Procesos</a> / <strong>Auditoría ISO 9001:2026</strong>`;
+      if (br) br.innerHTML = `AUDITORÍA Y TRAZABILIDAD <span>ISO 9001:2026</span>`;
+      const sec = document.getElementById('iso9001NativeSection');
+      if (sec) sec.classList.add('active');
+      if (typeof window.isoNativeTab === 'function') {
+        try { window.isoNativeTab('audit'); } catch (e) { console.error(e); }
+      }
+      return;
+    }
+    document.body.classList.remove('iso9001-mode');
+    const sec = document.getElementById('iso9001NativeSection');
+    if (sec) sec.classList.remove('active');
+    return orig.apply(this, arguments);
+  };
+})();
+</script>
+
+</body>
+</html>
