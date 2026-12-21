@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { authMiddleware } = require('../middleware/auth');
 const pool = require('../utils/database');
+const { extractActor, queryWithIsoAudit } = require('../utils/isoAuditContext');
 
 function calcularEstadoVigencia(fechaVencimiento) {
   const hoy = new Date();
@@ -163,6 +164,11 @@ router.post('/', async (req, res) => {
   try {
     await client.query('BEGIN');
 
+    const { login: _u1, ip: _ip1, reason: _r1 } = extractActor(req);
+    await client.query("SELECT set_config('app.current_user_login', $1, true)", [_u1]);
+    await client.query("SELECT set_config('app.client_ip', $1, true)", [_ip1]);
+    await client.query("SELECT set_config('app.change_reason', $1, true)", [_r1 || 'Alta de extintor ISO 9001:2026']);
+
     const provNombre = (proveedor_compra_nombre || 'Proveedor inicial').trim();
     const eqId = equipo_id ? Number(equipo_id) : null;
 
@@ -238,6 +244,10 @@ router.post('/:id/recargas', async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    const { login: _u2, ip: _ip2, reason: _r2 } = extractActor(req);
+    await client.query("SELECT set_config('app.current_user_login', $1, true)", [_u2]);
+    await client.query("SELECT set_config('app.client_ip', $1, true)", [_ip2]);
+    await client.query("SELECT set_config('app.change_reason', $1, true)", [_r2 || observaciones || 'Recarga / mantenimiento extintor']);
 
     await client.query(`
       INSERT INTO extintores_recargas (
@@ -277,6 +287,10 @@ router.post('/:id/reasignar', async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    const { login: _u3, ip: _ip3, reason: _r3 } = extractActor(req);
+    await client.query("SELECT set_config('app.current_user_login', $1, true)", [_u3]);
+    await client.query("SELECT set_config('app.client_ip', $1, true)", [_ip3]);
+    await client.query("SELECT set_config('app.change_reason', $1, true)", [_r3 || motivo || 'Reasignación operativa extintor']);
 
     const actualRes = await client.query(`
       SELECT ex.equipo_id, ex.ubicacion_alterna, e.tipo, e.placa
@@ -326,7 +340,12 @@ router.post('/:id/reasignar', async (req, res) => {
 // Eliminar extintor
 router.delete('/:id', async (req, res) => {
   try {
-    await pool.query(`DELETE FROM extintores WHERE id = $1`, [req.params.id]);
+    await queryWithIsoAudit(
+      req,
+      `DELETE FROM extintores WHERE id = $1`,
+      [req.params.id],
+      req.body?.motivo_cambio || req.headers['x-change-reason'] || 'Eliminación de extintor'
+    );
     res.json({ ok: true });
   } catch (error) {
     res.status(500).json({ error: error.message });
