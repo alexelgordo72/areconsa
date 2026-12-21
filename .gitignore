@@ -39,3 +39,4 @@ respaldos/
 analytics/.env
 analytics/.venv/
 analytics/artifacts/
+*.sh
