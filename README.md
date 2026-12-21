@@ -327,6 +327,18 @@ flowchart LR
 
 ---
 
+## Documentación Detallada (`docs/`)
+
+Para mantener este `README.md` claro frente a los **25 módulos** del menú lateral (**6** de Gestión Documental ISO 9001 + **19** Operativos), las **70 tablas** en PostgreSQL y los **18 hitos / 72 pasos** ISO 9001:2026:
+
+* **[Módulos, Pantallas y API (`docs/MODULOS_Y_API.md`)](docs/MODULOS_Y_API.md)** — Los 25 módulos laterales, 22 endpoints inline, 8 routers montados, 17 rutas auxiliares, middlewares y utilidades.
+* **[Plan ISO 9001:2026 (`docs/PLAN_ISO_9001_2026.md`)](docs/PLAN_ISO_9001_2026.md)** — Los 18 hitos (`IMP-01`…`IMP-18`), semanas `S1–S28`, cláusulas, entregables y fases `F1–F6`.
+* **[ML e IA Auditable (`docs/ML_E_IA.md`)](docs/ML_E_IA.md)** — Compuertas N0–N3, matemáticas `comb_ml_n1 v1.1`, `privacy.py` (Ley 1581), adaptador LLM, HITL y exportes `.xlsx`/`.pdf`.
+* **[Auditoría Forense de Combustible (`docs/AUDITORIA_FORENSE_COMBUSTIBLE.md`)](docs/AUDITORIA_FORENSE_COMBUSTIBLE.md)** — Runs `#1`–`#5`, hallazgos `H-01`–`H-08`, respaldos `bak_*` y NCs abiertas.
+* **[Operación y Seguridad (`docs/OPERACION_Y_SEGURIDAD.md`)](docs/OPERACION_Y_SEGURIDAD.md)** — Topología PM2/Cloudflare, permisos PostgreSQL y auditoría/política de scripts `.sh`.
+
+---
+
 ## 12. Autoría
 
 **Alexander Mosquera Fajardo** (`@alexelgordo72`)  
