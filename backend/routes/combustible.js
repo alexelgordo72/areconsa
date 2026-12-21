@@ -4,7 +4,7 @@ const { authMiddleware, checkRole, ROLES } = require('../middleware/auth');
 const pool = require('../utils/database');
 const { logISO } = require('../utils/logger');
 
-const FACTOR_LITROS_GALON = 3.78;
+const FACTOR_LITROS_GALON = 3.785411784;
 const round3 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 1000) / 1000;
 const round2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
 
@@ -669,7 +669,7 @@ router.get('/reporte/excel', async (req, res) => {
       { header: 'Operario', key: 'operario', width: 20 },
       { header: 'Recibo #', key: 'recibo_numero', width: 12 },
       { header: 'Litros Tanqueados', key: 'litros', width: 16 },
-      { header: 'Galones (/3.78)', key: 'galones', width: 15 },
+      { header: 'Galones (/3.785411784)', key: 'galones', width: 20 },
       { header: 'Horómetro Ini', key: 'horometro_inicial', width: 14 },
       { header: 'Horómetro Fin', key: 'horometro_final', width: 14 }
     ];

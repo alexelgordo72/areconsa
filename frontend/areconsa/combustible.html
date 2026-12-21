@@ -195,7 +195,7 @@
   <div class="toolbar">
     <div>
       <h1 style="margin:0;">⛽ Gestión de Combustible (ISO GO-PRD-001)</h1>
-      <small style="color:#64748b;">Control de bidón/tina en litros (÷ 3.78), volquetas en EDS, talonarios, solicitudes y consumo mensual</small>
+      <small style="color:#64748b;">Control de bidón/tina en litros (÷ 3.7854), volquetas en EDS, talonarios, solicitudes y consumo mensual</small>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <label style="margin:0;">Mes:
@@ -254,7 +254,7 @@
               <th>Operario</th>
               <th>Recibo # *</th>
               <th>Litros *</th>
-              <th>Galones (÷3.78)</th>
+              <th>Galones (÷3.7854)</th>
               <th>Horómetro Ini</th>
               <th>Horómetro Fin</th>
               <th>Novedades</th>
@@ -451,8 +451,8 @@
     <input type="hidden" id="se-id" />
     <div style="margin-bottom:10px;"><label>Fecha Entrega *</label><input type="date" id="se-fecha" /></div>
     <div style="margin-bottom:10px;"><label>No. Talonario / Recibo *</label><input id="se-recibo" /></div>
-    <div style="margin-bottom:10px;"><label>Cantidad Suministrada (Litros) *</label><input type="number" step="0.01" id="se-litros" oninput="document.getElementById('se-gal').value = this.value ? (Number(this.value)/3.78).toFixed(3) : ''" /></div>
-    <div style="margin-bottom:10px;"><label>Equivalente en Galones (÷ 3.78)</label><input id="se-gal" readonly /></div>
+    <div style="margin-bottom:10px;"><label>Cantidad Suministrada (Litros) *</label><input type="number" step="0.01" id="se-litros" oninput="document.getElementById('se-gal').value = this.value ? (Number(this.value)/3.785411784).toFixed(3) : ''" /></div>
+    <div style="margin-bottom:10px;"><label>Equivalente en Galones (÷ 3.7854)</label><input id="se-gal" readonly /></div>
     <div style="margin-bottom:14px;"><label>Responsable Abastecimiento</label><input id="se-resp" value="LUIS VALENCIA" /></div>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
       <button class="btn-dark" onclick="document.getElementById('modal-sol-entrega').classList.remove('open')">Cancelar</button>
@@ -463,7 +463,7 @@
 
 <script>
 const API = window.location.hostname.includes('areconsa.com.co') ? 'https://api.areconsa.com.co/api' : '/api';
-const FACTOR = 3.78;
+const FACTOR = 3.785411784;
 let catalogos = { equipos: [], maquinas: [], tipos: [], centros_costo: [] };
 
 function headers() {

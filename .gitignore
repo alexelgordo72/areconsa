@@ -34,3 +34,8 @@ Thumbs.db
 *.bak.*
 nohup.out
 *_temp.txt
+backend/uploads/
+respaldos/
+analytics/.env
+analytics/.venv/
+analytics/artifacts/

@@ -310,6 +310,11 @@
     background: #166534 !important;
   }
 </style>
+<script>
+if (location.search.includes("embed=siga")) {
+  document.write("<style>.sidebar,.navbar,.header,#menuToggle{display:none!important}.main-content{margin-left:0!important;padding-top:12px!important;width:100%!important}</style>");
+}
+</script>
 </head>
 <body>
     <div class="header">
@@ -665,6 +670,12 @@
         }
         
         loadPage('dashboard');
+        (function(){
+          const p = new URLSearchParams(location.search);
+          if (p.get("embed") === "siga" && p.get("mod")) {
+            setTimeout(() => loadPage(p.get("mod")), 150);
+          }
+        })();
     </script>
 <script>
 function toggleSidebar() {
@@ -896,7 +907,7 @@ async function loadCombustible(container) {
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
       <div>
         <h2 style="margin:0;">⛽ Gestión de Combustible (ISO GO-PRD-001)</h2>
-        <small style="color:#64748b;">Bidón/tina en litros (÷ 3.78), volquetas en EDS, talonarios, solicitudes y consumo mensual</small>
+        <small style="color:#64748b;">Bidón/tina en litros (÷ 3.7854), volquetas en EDS, talonarios, solicitudes y consumo mensual</small>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <label style="margin:0; font-size:13px;">Mes:
