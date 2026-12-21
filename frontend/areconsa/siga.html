@@ -276,6 +276,7 @@ body:not(.iso9001-mode) #iso9001NativeSection { display: none !important; }
     <button type="button" class="iso-tab-btn" data-isotab="risks" onclick="isoNativeTab('risks')">Riesgos (6.1)</button>
     <button type="button" class="iso-tab-btn" data-isotab="ncs" onclick="isoNativeTab('ncs')">No Conformidades (10.2)</button>
     <button type="button" class="iso-tab-btn" data-isotab="plan" onclick="isoNativeTab('plan')">Plan de Implementación</button>
+    <button type="button" class="iso-tab-btn" data-isotab="analytics" onclick="isoNativeTab('analytics')">Analítica / ML</button>
   </div>
 
   <div id="isoNativeMsg" class="iso-msg"></div>
@@ -319,6 +320,34 @@ body:not(.iso9001-mode) #iso9001NativeSection { display: none !important; }
         <tbody id="isoNcsBody"></tbody>
       </table>
     </div>
+  </div>
+  <div id="isoPanel-analytics" class="iso-panel" style="display:none;">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+      <label style="font-size:13px;">Saldo inicial (gal):
+        <input id="isoAnSaldoIni" type="number" step="0.001" value="121.923" style="width:105px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:6px;">
+      </label>
+      <button type="button" class="iso-btn" onclick="isoNativeRunCombMl()">Ejecutar ML Combustible</button>
+      <button type="button" class="iso-btn secondary" onclick="isoNativeExportComb('xlsx')">Descargar Excel (.xlsx)</button>
+      <button type="button" class="iso-btn secondary" onclick="isoNativeExportComb('pdf')">Descargar PDF (.pdf)</button>
+    </div>
+    <div id="isoAnSummary" style="margin-bottom:10px;font-size:13px;color:#0f2b46;"></div>
+    <table class="iso-table">
+      <thead><tr><th>Entidad</th><th>ID</th><th>Score</th><th>Nivel</th><th>Razones</th></tr></thead>
+      <tbody id="isoAnAlertsBody"><tr><td colspan="5">Cargando...</td></tr></tbody>
+    </table>
+    <hr style="margin:14px 0;border:none;border-top:1px solid #cbd5e1;">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+      <strong>Procesadores IA (Borradores Auditables):</strong>
+      <button type="button" class="iso-btn" onclick="isoNativeAiPreaudit()">Pre-Auditoría 9.2</button>
+      <button type="button" class="iso-btn secondary" onclick="isoNativeAiNarrative()">Narrativa Combustible 9.1</button>
+      <input id="isoAiNcInput" type="text" placeholder="NC-2026-002" value="NC-2026-002" style="width:120px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:6px;">
+      <button type="button" class="iso-btn secondary" onclick="isoNativeAiNc()">Causa Raíz 10.2</button>
+    </div>
+    <pre id="isoAiPreview" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;font-size:12px;max-height:200px;overflow:auto;white-space:pre-wrap;"></pre>
+    <table class="iso-table">
+      <thead><tr><th>ID</th><th>Tipo</th><th>Proveedor</th><th>Estado</th><th>Revisor</th><th>Acción</th></tr></thead>
+      <tbody id="isoAiRunsBody"><tr><td colspan="6">Cargando...</td></tr></tbody>
+    </table>
   </div>
   <div id="isoPanel-plan" class="iso-panel" style="display:none;">
     <div class="iso-toolbar" style="flex-wrap:wrap;gap:6px;">
@@ -831,6 +860,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (tab === "risks") isoNativeLoadRisks();
     if (tab === "ncs") isoNativeLoadNcs();
     if (tab === "plan") isoNativeLoadPlan();
+    if (tab === "analytics") isoNativeLoadAnalytics();
   };
   function isoEsc(v) {
     const m = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
@@ -857,6 +887,93 @@ document.addEventListener('DOMContentLoaded', async () => {
       `<td><button class="iso-btn" type="button" data-c="${isoEsc(r.codigo)}"` +
       ` onclick="isoNativeSavePlan(${id},this.dataset.c)">Guardar</button></td></tr>`;
   }
+  window._isoLastRunId = null;
+  function _isoRenderAnMetrics(run) {
+    const el = document.getElementById("isoAnSummary");
+    if (!el) return;
+    if (!run || !run.metricas) { el.textContent = "Sin corridas ML registradas."; return; }
+    window._isoLastRunId = run.id || run.run_id || null;
+    const m = run.metricas || {};
+    el.innerHTML = `<strong>Run #${isoEsc(window._isoLastRunId)}</strong> · Mov: ${isoEsc(m.movimientos_total)} · Desp: ${isoEsc(m.despachos_limpios ?? m.despachos_total)} · Dup: ${isoEsc(m.recibos_duplicados)} · Diff 3.7854: ${isoEsc(m.despachos_diff_conv)} · Fechas desord: ${isoEsc(m.cuadres_fechas_desord)} · Alertas: <strong>${isoEsc(m.alertas_total)}</strong> · Huecos: ${isoEsc((m.talonarios_huecos || []).join(", ") || "Ninguno")}`;
+  }
+  window.isoNativeLoadAnalytics = async function() {
+    try {
+      const d = await isoReq("/analytics/combustible/latest");
+      _isoRenderAnMetrics(d && d.id ? d : null);
+      document.getElementById("isoAnAlertsBody").innerHTML = `<tr><td colspan="5">${d && d.id ? "Último run #" + isoEsc(d.id) + " listo para exportar. Pulsa Ejecutar ML para recalcular y ver muestra." : "Sin corridas aún."}</td></tr>`;
+      setMsg("Analítica ML cargada.");
+      isoNativeLoadAiRuns();
+    } catch (e) { setMsg(e.message, true); }
+  };
+  window.isoNativeRunCombMl = async function() {
+    try {
+      const si = Number(document.getElementById("isoAnSaldoIni")?.value || 0);
+      setMsg("Ejecutando ML de combustible...");
+      const d = await isoReq("/analytics/combustible/run", { method: "POST", body: JSON.stringify({ saldo_inicial: si }) });
+      _isoRenderAnMetrics(d);
+      const list = d.alertas_muestra || [];
+      document.getElementById("isoAnAlertsBody").innerHTML = list.length ? list.map(a =>
+        `<tr><td>${isoEsc(a[0])}</td><td>${isoEsc(a[1])}</td><td>${isoEsc(a[2])}</td><td>${isoEsc(a[3])}</td><td>${isoEsc((a[4]||[]).join("; "))}</td></tr>`
+      ).join("") : `<tr><td colspan="5">Sin alertas</td></tr>`;
+      setMsg(`ML completado (Run #${d.run_id}, ${d.metricas?.alertas_total ?? 0} alertas).`);
+    } catch (e) { setMsg(e.message, true); }
+  };
+  window.isoNativeExportComb = async function(fmt) {
+    try {
+      const qs = window._isoLastRunId ? `?run_id=${encodeURIComponent(window._isoLastRunId)}` : "";
+      const tok = getToken();
+      const hdr = tok ? { Authorization: "Bearer " + tok } : {};
+      const res = await fetch(`${getApiBase()}/analytics/combustible/export/${fmt}${qs}`, { headers: hdr });
+      if (!res.ok) throw new Error(`Error exportando ${fmt.toUpperCase()} (HTTP ${res.status})`);
+      const blob = await res.blob();
+      const m = (res.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);
+      const fn = m ? m[1] : `REP-OPE-COMB-R${window._isoLastRunId || "latest"}.${fmt}`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = fn;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      setMsg(`Descargado ${fn}`);
+    } catch (e) { setMsg(e.message, true); }
+  };
+  function _isoShowAi(d) {
+    const pre = document.getElementById("isoAiPreview");
+    if (pre) { pre.style.display = "block"; pre.textContent = JSON.stringify(d.resultado || d, null, 2); }
+  }
+  window.isoNativeLoadAiRuns = async function() {
+    try {
+      const d = await isoReq("/analytics/ai/runs?limit=15");
+      const list = d.items || [];
+      document.getElementById("isoAiRunsBody").innerHTML = list.length ? list.map(r => {
+        const id = Number(r.id);
+        const btns = r.estado_revision === "BORRADOR"
+          ? `<button type="button" class="iso-btn" onclick="isoNativeAiReview(${id},'APROBADO')">Aprobar</button> <button type="button" class="iso-btn secondary" onclick="isoNativeAiReview(${id},'DESCARTADO')">Descartar</button>`
+          : isoEsc(r.estado_revision);
+        return `<tr><td>${id}</td><td>${isoEsc(r.tipo_analisis)}</td><td>${isoEsc(r.proveedor)}</td><td>${isoEsc(r.estado_revision)}</td><td>${isoEsc(r.revisado_por || "-")}</td><td>${btns}</td></tr>`;
+      }).join("") : `<tr><td colspan="6">Sin corridas IA</td></tr>`;
+    } catch (e) { setMsg(e.message, true); }
+  };
+  window.isoNativeAiPreaudit = async function() {
+    try { const d = await isoReq("/analytics/ai/preaudit", { method: "POST" }); _isoShowAi(d); await isoNativeLoadAiRuns(); setMsg("Pre-auditoría IA generada."); }
+    catch (e) { setMsg(e.message, true); }
+  };
+  window.isoNativeAiNarrative = async function() {
+    try {
+      const body = window._isoLastRunId ? { run_id: window._isoLastRunId } : {};
+      const d = await isoReq("/analytics/ai/combustible/narrative", { method: "POST", body: JSON.stringify(body) });
+      _isoShowAi(d); await isoNativeLoadAiRuns(); setMsg("Narrativa IA generada (ya disponible para PDF).");
+    } catch (e) { setMsg(e.message, true); }
+  };
+  window.isoNativeAiNc = async function() {
+    try {
+      const cod = (document.getElementById("isoAiNcInput")?.value || "").trim();
+      const d = await isoReq(`/analytics/ai/nc/${encodeURIComponent(cod)}`, { method: "POST" });
+      _isoShowAi(d); await isoNativeLoadAiRuns(); setMsg(`Análisis 10.2 generado para ${cod}.`);
+    } catch (e) { setMsg(e.message, true); }
+  };
+  window.isoNativeAiReview = async function(id, est) {
+    try { await isoReq(`/analytics/ai/runs/${id}`, { method: "PATCH", body: JSON.stringify({ estado_revision: est }) }); await isoNativeLoadAiRuns(); setMsg(`IA #${id} marcado ${est}.`); }
+    catch (e) { setMsg(e.message, true); }
+  };
   window.isoNativeLoadPlan = async function(keep) {
     try {
       const f = document.getElementById("isoPlanFase").value;
@@ -1001,7 +1118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (t) q.set("tabla", t);
       if (u) q.set("usuario", u);
       const rows = await isoReq("/iso/audit-log?" + q.toString());
-      const list = Array.isArray(rows) ? rows : (rows.rows || rows.data || []);
+      const list = Array.isArray(rows) ? rows : (rows.items || rows.rows || rows.data || []);
       document.getElementById("isoAuditBody").innerHTML = list.length ? list.map(r =>
         `<tr><td>${r.occurred_at || ""}</td><td>${r.usuario_app || ""}</td><td>${r.ip_origen || ""}</td><td>${r.tabla_afectada || ""}</td><td>${r.registro_id || ""}</td><td>${r.accion || ""}</td><td>${r.motivo_cambio || ""}</td></tr>`
       ).join("") : `<tr><td colspan="7">Sin registros</td></tr>`;
@@ -1012,9 +1129,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.isoNativeLoadDocs = async function() {
     try {
       const rows = await isoReq("/iso/documentos");
-      const list = Array.isArray(rows) ? rows : (rows.rows || rows.data || []);
+      const list = Array.isArray(rows) ? rows : (rows.items || rows.rows || rows.data || []);
       document.getElementById("isoDocsBody").innerHTML = list.length ? list.map(r =>
-        `<tr><td>${r.codigo || ""}</td><td>${r.titulo || ""}</td><td>${r.clausula || ""}</td><td>${r.version || ""}</td><td>${r.estado || ""}</td></tr>`
+        `<tr><td>${isoEsc(r.codigo_doc)}</td><td>${isoEsc(r.titulo)}</td><td>${isoEsc(r.clausula_iso)}</td><td>${isoEsc(r.version)}</td><td>${isoEsc(r.estado)}</td></tr>`
       ).join("") : `<tr><td colspan="5">Sin documentos</td></tr>`;
       setMsg(`Documentos cargados (${list.length}).`);
     } catch (e) { setMsg(e.message, true); }
@@ -1023,9 +1140,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.isoNativeLoadRisks = async function() {
     try {
       const rows = await isoReq("/iso/riesgos-oportunidades");
-      const list = Array.isArray(rows) ? rows : (rows.rows || rows.data || []);
+      const list = Array.isArray(rows) ? rows : (rows.items || rows.rows || rows.data || []);
       document.getElementById("isoRisksBody").innerHTML = list.length ? list.map(r =>
-        `<tr><td>${r.codigo || ""}</td><td>${r.proceso || ""}</td><td>${r.tipo || ""}</td><td>${r.factor_climatico ? "Sí" : "No"}</td><td>${r.nivel_riesgo || ""}</td><td>${r.estado || ""}</td></tr>`
+        `<tr><td title="${isoEsc(r.descripcion)}">${isoEsc("RO-"+String(r.id).padStart(3,"0"))}</td><td>${isoEsc(r.proceso_area)}</td><td>${isoEsc(r.tipo)}</td><td>${r.factor_climatico_contexto ? "Sí" : "No"}</td><td>${isoEsc(r.nivel_prioridad)}</td><td>${isoEsc(r.estado)}</td></tr>`
       ).join("") : `<tr><td colspan="6">Sin riesgos</td></tr>`;
       setMsg(`Riesgos cargados (${list.length}).`);
     } catch (e) { setMsg(e.message, true); }
@@ -1034,9 +1151,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.isoNativeLoadNcs = async function() {
     try {
       const rows = await isoReq("/iso/no-conformidades");
-      const list = Array.isArray(rows) ? rows : (rows.rows || rows.data || []);
+      const list = Array.isArray(rows) ? rows : (rows.items || rows.rows || rows.data || []);
       document.getElementById("isoNcsBody").innerHTML = list.length ? list.map(r =>
-        `<tr><td>${r.codigo || ""}</td><td>${r.fuente || ""}</td><td>${r.descripcion || ""}</td><td>${r.estado || ""}</td><td>${r.estado !== "CERRADA" ? `<button type="button" class="iso-btn" onclick="isoNativeCloseNc(${r.id})">Cerrar</button>` : "OK"}</td></tr>`
+        `<tr><td>${isoEsc(r.codigo_nc)}</td><td>${isoEsc(r.origen)}</td><td>${isoEsc(r.descripcion)}</td><td>${isoEsc(r.estado)}</td><td>${r.estado !== "CERRADA" ? `<button type="button" class="iso-btn" onclick="isoNativeCloseNc(${r.id})">Cerrar</button>` : "OK"}</td></tr>`
       ).join("") : `<tr><td colspan="5">Sin no conformidades</td></tr>`;
       setMsg(`No conformidades cargadas (${list.length}).`);
     } catch (e) { setMsg(e.message, true); }

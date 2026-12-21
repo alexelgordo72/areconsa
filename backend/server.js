@@ -433,6 +433,7 @@ app.use('/api/gestion-humana', require('./routes/gestionHumana'));
 // ==================== PERMISOS DE ACCESO ====================
 app.use('/api/permisos-app', require('./routes/permisosApp'));
 app.use('/api/iso', require('./routes/iso'));
+app.use('/api/analytics', require('./routes/analytics'));
 
 
 // ==================== CRON ALERTAS LUNES ====================
