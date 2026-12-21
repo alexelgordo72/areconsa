@@ -242,4 +242,127 @@ router.patch('/no-conformidades/:id', checkRole([ROLES.SUPERUSUARIO, ROLES.ADMIN
     }
 });
 
+
+// Plan de implementación ISO 9001:2026 (Checklist trazable)
+router.get('/plan-implementacion', async (req, res) => {
+    try {
+        const { fase, estado } = req.query;
+        const conds = [];
+        const params = [];
+        if (fase) { params.push(Number(fase)); conds.push(`fase = $${params.length}`); }
+        if (estado) { params.push(estado); conds.push(`estado = $${params.length}`); }
+        const where = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
+        const { rows } = await pool.query(
+            `SELECT p.*, (SELECT COUNT(*)::int FROM iso_plan_tareas t WHERE t.plan_id=p.id) AS tareas_total, (SELECT COUNT(*)::int FROM iso_plan_tareas t WHERE t.plan_id=p.id AND t.completada) AS tareas_ok FROM iso_plan_implementacion p ${where} ORDER BY p.fase ASC, p.semana_inicio ASC, p.id ASC`,
+            params
+        );
+        const total = rows.length;
+        const completadas = rows.filter(r => r.estado === 'COMPLETADO').length;
+        res.json({
+            resumen: {
+                total,
+                completadas,
+                porcentaje: total ? Math.round((completadas / total) * 100) : 0
+            },
+            rows
+        });
+    } catch (err) {
+        console.error('Error GET /api/iso/plan-implementacion:', err);
+        res.status(500).json({ error: 'Error consultando plan de implementación' });
+    }
+});
+
+router.patch('/plan-implementacion/:id', checkRole([ROLES.SUPERUSUARIO, ROLES.ADMINISTRADOR]), async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { estado, responsable, evidencia_ref, observaciones, motivo_cambio } = req.body;
+        const fechaCierre = estado === 'COMPLETADO' ? new Date() : null;
+        const { rows } = await queryWithIsoAudit(
+            req,
+            `UPDATE iso_plan_implementacion
+             SET estado = COALESCE($1, estado),
+                 responsable = COALESCE($2, responsable),
+                 evidencia_ref = COALESCE($3, evidencia_ref),
+                 observaciones = COALESCE($4, observaciones),
+                 fecha_cierre = CASE WHEN $1 = 'COMPLETADO' THEN COALESCE(fecha_cierre, $5) WHEN $1 IS NOT NULL THEN NULL ELSE fecha_cierre END,
+                 updated_at = NOW()
+             WHERE id = $6
+             RETURNING *`,
+            [estado || null, responsable ?? null, evidencia_ref ?? null, observaciones ?? null, fechaCierre, id],
+            motivo_cambio || `Actualización hito plan ISO #${id}`
+        );
+        if (!rows.length) return res.status(404).json({ error: 'Hito no encontrado' });
+        res.json(rows[0]);
+    } catch (err) {
+        console.error('Error PATCH /api/iso/plan-implementacion/:id:', err);
+        res.status(500).json({ error: 'Error actualizando hito del plan' });
+    }
+});
+
+
+// Subtareas guiadas del plan de implementación ISO 9001:2026
+router.get('/plan-implementacion/:id/tareas', async (req, res) => {
+    try {
+        const planId = Number(req.params.id);
+        if (!Number.isInteger(planId) || planId <= 0)
+            return res.status(400).json({ error: 'ID inválido' });
+        const hito = await pool.query(
+            `SELECT * FROM iso_plan_implementacion WHERE id = $1`, [planId]);
+        if (!hito.rows.length)
+            return res.status(404).json({ error: 'Hito no encontrado' });
+        const t = await pool.query(
+            `SELECT * FROM iso_plan_tareas WHERE plan_id = $1 ORDER BY orden ASC`, [planId]);
+        res.json({ hito: hito.rows[0], tareas: t.rows });
+    } catch (err) {
+        console.error('Error GET tareas plan:', err);
+        res.status(500).json({ error: 'Error consultando subtareas' });
+    }
+});
+
+router.patch('/plan-tareas/:id', checkRole([ROLES.SUPERUSUARIO, ROLES.ADMINISTRADOR]), async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0)
+            return res.status(400).json({ error: 'ID inválido' });
+        const { completada, evidencia_ref, nota, motivo_cambio } = req.body;
+        const flag = typeof completada === 'boolean' ? completada : null;
+        const { rows } = await queryWithIsoAudit(
+            req,
+            `UPDATE iso_plan_tareas
+             SET completada = COALESCE($1, completada),
+                 evidencia_ref = COALESCE($2, evidencia_ref),
+                 nota = COALESCE($3, nota),
+                 fecha_cierre = CASE WHEN $1 = TRUE THEN COALESCE(fecha_cierre, NOW())
+                                     WHEN $1 = FALSE THEN NULL ELSE fecha_cierre END,
+                 updated_at = NOW()
+             WHERE id = $4 RETURNING *`,
+            [flag, evidencia_ref ?? null, nota ?? null, id],
+            motivo_cambio || `Actualización paso plan ISO #${id}`
+        );
+        if (!rows.length)
+            return res.status(404).json({ error: 'Paso no encontrado' });
+        const t = rows[0];
+        if (t.completada) {
+            await queryWithIsoAudit(
+                req,
+                `UPDATE iso_plan_implementacion
+                 SET estado = 'EN_PROCESO', updated_at = NOW()
+                 WHERE id = $1 AND estado = 'PENDIENTE'`,
+                [t.plan_id],
+                `Inicio automático por paso #${t.orden}`
+            );
+        }
+        const st = await pool.query(
+            `SELECT p.estado AS hito_estado, COUNT(x.id)::int AS total,
+                    COUNT(x.id) FILTER (WHERE x.completada)::int AS ok
+             FROM iso_plan_implementacion p
+             LEFT JOIN iso_plan_tareas x ON x.plan_id = p.id
+             WHERE p.id = $1 GROUP BY p.estado`, [t.plan_id]);
+        res.json({ tarea: t, ...st.rows[0] });
+    } catch (err) {
+        console.error('Error PATCH plan-tareas:', err);
+        res.status(500).json({ error: 'Error actualizando paso' });
+    }
+});
+
 module.exports = router;
